@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChefHat, Clock, Heart, Leaf, Star } from "lucide-react";
 import { DishImage } from "./DishImage";
-import { ORDER_SERVICE_KEY } from "./OrderTypeDialog";
 import { dishDescription, dishName, dishPath, type Dish } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
 import { useCatalog } from "../context/CatalogContext";
@@ -48,9 +47,8 @@ export const Hero: React.FC = () => {
     if (count > 0 && active >= count) queueMicrotask(() => setActive(0));
   }, [active, count]);
 
-  const begin = (service: "delivery" | "pickup") => {
-    sessionStorage.setItem(ORDER_SERVICE_KEY, service);
-    router.push(dish ? `/menu/${dish.category}` : "/menu");
+  const begin = () => {
+    router.push("/menu");
   };
 
   const hours = info?.hoursShort
@@ -77,7 +75,7 @@ export const Hero: React.FC = () => {
           <div className="mt-7 flex flex-wrap gap-3">
             <button
               type="button"
-              onClick={() => begin("delivery")}
+              onClick={begin}
               className="rounded-full bg-terra px-6 py-3 text-sm font-bold text-ink shadow-sm hover:bg-terra-deep"
             >
               {t("Order Online", "Commander en ligne")}

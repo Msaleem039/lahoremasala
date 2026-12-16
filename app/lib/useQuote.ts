@@ -20,26 +20,27 @@ export function useQuote(cart: CartItemType[], options: { service: ServiceMode; 
   useEffect(() => {
     const parsed = JSON.parse(body) as { lines: unknown[] };
     if (parsed.lines.length === 0) return;
-    const controller = new AbortController();
+    let cancelled = false;
     const timer = window.setTimeout(() => {
       setLoading(true);
-      apiFetch("/api/order/quote", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body,
-        signal: controller.signal,
-      })
-        .then((response) => response.json())
-        .then((data) => {
-          if (!controller.signal.aborted) setQuote(data);
-        })
-        .catch(() => {})
-        .finally(() => {
-          if (!controller.signal.aborted) setLoading(false);
-        });
+      void (async () => {
+        try {
+          const response = await apiFetch("/api/order/quote", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body,
+          });
+          const data = response.ok ? await response.json() : null;
+          if (!cancelled && data) setQuote(data);
+        } catch {
+          // The quote service can be offline. The cart total still shows from local prices.
+        } finally {
+          if (!cancelled) setLoading(false);
+        }
+      })();
     }, 180);
     return () => {
-      controller.abort();
+      cancelled = true;
       window.clearTimeout(timer);
     };
   }, [body]);

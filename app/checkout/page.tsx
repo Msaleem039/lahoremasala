@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Banknote, CreditCard } from "lucide-react";
 import { SiteShell } from "../components/SiteShell";
 import { Recommendations } from "../components/Recommendations";
-import { ORDER_SERVICE_KEY } from "../components/OrderTypeDialog";
+import { ADDRESS } from "../components/Navbar";
+import { useOrderService } from "../lib/orderService";
 import { dishName } from "../data/menuData";
 import { useAuth } from "../context/AuthContext";
 import { useCart } from "../context/CartContext";
@@ -16,7 +17,6 @@ import { apiFetch } from "../lib/clientApi";
 import { errorText } from "../lib/errors";
 import { formatPrice } from "../lib/pricing";
 import type { PaymentMethod } from "../lib/orders";
-import type { ServiceMode } from "../lib/rules";
 import type { PublicInfo, PublicOrder } from "../lib/types";
 import { useQuote } from "../lib/useQuote";
 
@@ -84,14 +84,14 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState("");
-  const [serviceChoice, setServiceChoice] = useState<ServiceMode | null>(null);
-  const service: ServiceMode = serviceChoice ?? (info && !info.deliveryEnabled && info.pickupEnabled ? "pickup" : "delivery");
+  const { service, choose } = useOrderService();
+  const deliveryReady = !info || (info.deliveryEnabled && (info.deliveryOpen || info.allowScheduled));
+  const pickupReady = !info || (info.pickupEnabled && (info.pickupOpen || info.allowScheduled));
 
   useEffect(() => {
     const existing = sessionStorage.getItem("mh_checkout_key");
     const next = existing || crypto.randomUUID();
     sessionStorage.setItem("mh_checkout_key", next);
-    const storedService = sessionStorage.getItem(ORDER_SERVICE_KEY);
     const saved = localStorage.getItem(PROFILE_KEY);
     let profile: { name?: string; phone?: string; address?: string; email?: string } = {};
     if (saved) {
@@ -102,7 +102,6 @@ export default function CheckoutPage() {
       }
     }
     queueMicrotask(() => {
-      if (storedService === "pickup" || storedService === "delivery") setServiceChoice(storedService);
       setIdempotencyKey(next);
       setName((current) => current || profile.name || "");
       setPhone((current) => current || profile.phone || "");
@@ -166,7 +165,7 @@ export default function CheckoutPage() {
       sessionStorage.removeItem("mh_checkout_key");
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone, email, address }));
       clearCart();
-      router.push(`/order-success?id=${encodeURIComponent(order.id)}`);
+      router.push(`/track-order?id=${encodeURIComponent(order.id)}&placed=1`);
     } catch {
       setError(errorText("generic", lang));
     } finally {
@@ -177,7 +176,8 @@ export default function CheckoutPage() {
   return (
     <SiteShell>
       <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
-        <h1 className="script-title mb-6 text-4xl sm:mb-8 sm:text-6xl">{t("Checkout", "Commande")}</h1>
+        <h1 className="script-title mb-2 text-4xl sm:mb-3 sm:text-6xl">{t("Checkout", "Commande")}</h1>
+        <p className="mb-6 text-sm text-muted">{t("Review the dishes, confirm how you receive them, then pay and follow the order.", "Vérifiez les plats, confirmez la réception, puis payez et suivez la commande.")}</p>
         {cart.length === 0 ? (
           <div className="bg-card rounded-3xl border border-[#e5dcc8] p-12 text-center">
             <p className="text-muted mb-5">{t("Nothing to check out yet.", "Rien à commander pour le moment.")}</p>
@@ -187,18 +187,16 @@ export default function CheckoutPage() {
           <form onSubmit={placeOrder} className="grid min-w-0 gap-8 lg:grid-cols-5">
             <div className="min-w-0 space-y-6 lg:col-span-3">
               <section className="space-y-4 rounded-3xl border border-[#e5dcc8] bg-card p-4 sm:p-6">
-                <h2 className="font-serif text-3xl">{t("Service", "Service")}</h2>
+                <h2 className="font-serif text-3xl">{t("1 · How you receive it", "1 · Réception")}</h2>
                 <div className="grid sm:grid-cols-2 gap-3">
-                  {info?.deliveryEnabled !== false && (
-                    <button type="button" onClick={() => { setServiceChoice("delivery"); sessionStorage.setItem(ORDER_SERVICE_KEY, "delivery"); }} className={`rounded-2xl border p-4 text-left ${service === "delivery" ? "border-terra bg-sage-soft/40" : "border-[#e5dcc8]"}`}>
-                      <p className="font-bold">{t("Home delivery", "Livraison à domicile")}</p>
-                    </button>
-                  )}
-                  {info?.pickupEnabled !== false && (
-                    <button type="button" onClick={() => { setServiceChoice("pickup"); sessionStorage.setItem(ORDER_SERVICE_KEY, "pickup"); }} className={`rounded-2xl border p-4 text-left ${service === "pickup" ? "border-terra bg-sage-soft/40" : "border-[#e5dcc8]"}`}>
-                      <p className="font-bold">{t("Takeaway", "À emporter")}</p>
-                    </button>
-                  )}
+                  <button type="button" disabled={!deliveryReady} onClick={() => choose("delivery")} className={`rounded-2xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 ${service === "delivery" ? "border-terra bg-sage-soft/40" : "border-[#e5dcc8]"}`}>
+                    <p className="font-bold">{deliveryReady ? t("Home delivery", "Livraison à domicile") : t("Delivery unavailable", "Livraison indisponible")}</p>
+                    <p className="mt-1 text-xs text-muted">{info ? t(`About ${info.prepMinutes} min`, `Environ ${info.prepMinutes} min`) : ""}</p>
+                  </button>
+                  <button type="button" disabled={!pickupReady} onClick={() => choose("pickup")} className={`rounded-2xl border p-4 text-left disabled:cursor-not-allowed disabled:opacity-50 ${service === "pickup" ? "border-terra bg-sage-soft/40" : "border-[#e5dcc8]"}`}>
+                    <p className="font-bold">{pickupReady ? t("Pickup", "À emporter") : t("Pickup unavailable", "Retrait indisponible")}</p>
+                    <p className="mt-1 text-xs text-muted">{ADDRESS}</p>
+                  </button>
                 </div>
                 {service === "pickup" && info && (
                   <label className="block text-sm font-bold">{t("Pickup time", "Heure de retrait")}
@@ -220,6 +218,7 @@ export default function CheckoutPage() {
                     </label>
                   </div>
                 )}
+                <h3 className="font-serif text-2xl">{t("2 · Your details", "2 · Vos informations")}</h3>
                 <label className="block text-sm font-bold">{t("Full name", "Nom complet")}
                   <input className="field mt-1" required value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
                 </label>
@@ -247,7 +246,7 @@ export default function CheckoutPage() {
               </section>
 
               <section className="space-y-4 rounded-3xl border border-[#e5dcc8] bg-card p-4 sm:p-6">
-                <h2 className="font-serif text-3xl">{t("Payment", "Paiement")}</h2>
+                <h2 className="font-serif text-3xl">{t("3 · Payment", "3 · Paiement")}</h2>
                 <div className="grid sm:grid-cols-2 gap-3">
                   <button type="button" onClick={() => setMethod("cod")} className={`text-left rounded-2xl border p-4 ${method === "cod" ? "border-terra bg-sage-soft/40" : "border-[#e5dcc8]"}`}>
                     <Banknote className="w-5 h-5 text-terra mb-2" />

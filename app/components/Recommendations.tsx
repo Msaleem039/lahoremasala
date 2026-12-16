@@ -18,14 +18,19 @@ export function Recommendations({ productIds, title }: { productIds: string[]; t
 
   useEffect(() => {
     if (!ids) return;
-    const controller = new AbortController();
-    apiFetch(`/api/food/recommendations?ids=${encodeURIComponent(ids)}`, { signal: controller.signal })
-      .then((response) => response.json())
-      .then((data) => {
-        if (!controller.signal.aborted) setItems(Array.isArray(data.products) ? data.products : []);
-      })
-      .catch(() => {});
-    return () => controller.abort();
+    let cancelled = false;
+    void (async () => {
+      try {
+        const response = await apiFetch(`/api/food/recommendations?ids=${encodeURIComponent(ids)}`);
+        const data = response.ok ? await response.json() : null;
+        if (!cancelled) setItems(Array.isArray(data?.products) ? data.products : []);
+      } catch {
+        if (!cancelled) setItems([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
   }, [ids]);
 
   if (!ids || items.length === 0) return null;

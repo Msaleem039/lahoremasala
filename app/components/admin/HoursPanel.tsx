@@ -35,7 +35,7 @@ export function HoursPanel() {
   if (!info) return <div className="h-40 animate-pulse rounded-3xl bg-card" />;
 
   const setWindow = (day: string, key: "open" | "close", value: string) => {
-    const current = info.hours[day]?.[0] ?? { open: "11:00", close: "23:00" };
+    const current = info.hours[day]?.[0] ?? { open: "18:00", close: "22:00" };
     setInfo({ ...info, hours: { ...info.hours, [day]: [{ ...current, [key]: value }] } });
   };
 

@@ -15,7 +15,7 @@ import {
 } from "../app/lib/store.ts";
 import { publicInfo } from "../app/lib/store.ts";
 
-const now = new Date("2026-06-15T12:00:00.000Z");
+const now = new Date("2026-06-15T17:00:00.000Z");
 
 function db() {
   return openDatabase(":memory:");

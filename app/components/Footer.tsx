@@ -6,6 +6,7 @@ import { Clock, Mail, MapPin, Phone } from "lucide-react";
 import { useLanguage } from "@/app/context/LanguageContext";
 import { useCatalog } from "../context/CatalogContext";
 import { Logo } from "./Logo";
+import { SITE_ADDRESS, SITE_EMAIL, SITE_PHONE, SITE_PHONE_TEL } from "../lib/site";
 
 export const Footer = () => {
   const { t = (en: string) => en } = useLanguage() || {};
@@ -55,9 +56,9 @@ export const Footer = () => {
         <div>
           <h4 className="font-serif text-xl mb-3 text-ink">{t("Kitchen", "Cuisine")}</h4>
           <ul className="space-y-3 text-sm text-muted">
-            <li className="flex gap-2"><MapPin className="w-4 h-4 text-terra shrink-0 mt-0.5" /> 5/3 Contour de l&apos;Église St Martin, 59100 Roubaix</li>
-            <li className="flex gap-2"><Phone className="w-4 h-4 text-terra shrink-0" /> +92 42 111 228 325</li>
-            <li className="flex gap-2"><Mail className="w-4 h-4 text-terra shrink-0" /> support@masalahub.com</li>
+            <li className="flex gap-2"><MapPin className="w-4 h-4 text-terra shrink-0 mt-0.5" /> {SITE_ADDRESS}</li>
+            <li className="flex gap-2"><Phone className="w-4 h-4 text-terra shrink-0" /> <a href={`tel:${SITE_PHONE_TEL}`} className="hover:text-terra">{SITE_PHONE}</a></li>
+            <li className="flex gap-2"><Mail className="w-4 h-4 text-terra shrink-0" /> <a href={`mailto:${SITE_EMAIL}`} className="break-all hover:text-terra">{SITE_EMAIL}</a></li>
             <li className="flex gap-2"><Clock className="w-4 h-4 text-terra shrink-0" /> {info?.hoursShort ? `${info.openNow ? t("Open", "Ouvert") : t("Closed", "Fermé")} · ${info.hoursShort}` : t("Kitchen hours", "Horaires")}</li>
           </ul>
         </div>

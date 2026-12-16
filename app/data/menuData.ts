@@ -56,6 +56,53 @@ const GOURMET =
 const DUO =
   "Pour 2 personnes : 2 currys de poulet au choix parmi les plats proposés, 2 portions de riz basmati blanc, 2 samosas végétariens croustillants et 2 boissons 33 cl au choix.";
 
+const SOLO_DEAL =
+  "Pour 1 personne : choisissez un plat poulet, une entrée et une boisson 33 cl. Riz basmati inclus.";
+const VEG_DEAL =
+  "Pour 1 personne : choisissez un plat végétarien, une entrée et une boisson 33 cl. Riz basmati inclus.";
+const DUO_DEAL =
+  "Pour 2 personnes : choisissez deux plats poulet, une entrée et deux boissons 33 cl. Riz basmati inclus.";
+
+function choices(dealId: string, group: string, slug: string, items: [string, string, number][]): DishVariant[] {
+  return items.map(([id, name, priceDelta]) => ({
+    id: `${dealId}-${slug}-${id}`,
+    group,
+    name,
+    priceDelta,
+    available: true,
+  }));
+}
+
+const CHICKEN_CHOICES: [string, string, number][] = [
+  ["butter", "Butter Chicken", 0],
+  ["tikka", "Poulet Tikka Masala", 0],
+  ["masala", "Chicken Masala", 0],
+  ["korma", "Chicken Shahi Korma", 0],
+  ["karahi", "Chicken Karahi", 0],
+  ["madras", "Chicken Madras", 0],
+  ["achari", "Chicken Achari", 0.6],
+  ["bhuna", "Chicken Bhuna", 1.1],
+];
+
+const VEG_CHOICES: [string, string, number][] = [
+  ["dal", "Masala Dal", 0],
+  ["mix", "Mix Vegetables", 0],
+  ["palak", "Palak Paneer", 0.5],
+  ["biryani", "Biryani végétarien", 1],
+];
+
+const STARTER_CHOICES: [string, string, number][] = [
+  ["samosa", "Samosas végétariens", 0],
+  ["pakora", "Pakoras végétariens", 1],
+];
+
+const DRINK_CHOICES: [string, string, number][] = [
+  ["coca", "Coca-Cola", 0],
+  ["sprite", "Sprite", 0],
+  ["eau", "Eau", 0],
+  ["lassi", "Lassi mangue", 1],
+];
+
 export const DISHES: Dish[] = [
   {
     id: "fo-1",
@@ -83,6 +130,53 @@ export const DISHES: Dish[] = [
     image: "/menu/duo.jpg",
     description: DUO,
     isCombo: true,
+  },
+  {
+    id: "deal-solo",
+    slug: "formule-solo",
+    name: "Formule Solo",
+    category: "formules",
+    price: 19.9,
+    image: "/menu/decouverte.jpg",
+    description: SOLO_DEAL,
+    isCombo: true,
+    variants: [
+      ...choices("deal-solo", "Plat", "plat", CHICKEN_CHOICES),
+      ...choices("deal-solo", "Entrée", "entree", STARTER_CHOICES),
+      ...choices("deal-solo", "Boisson", "boisson", DRINK_CHOICES),
+    ],
+  },
+  {
+    id: "deal-veg",
+    slug: "formule-vegetarienne",
+    name: "Formule Végétarienne",
+    category: "formules",
+    price: 16.9,
+    image: "/menu/mix-vegetables.jpg",
+    description: VEG_DEAL,
+    isCombo: true,
+    variants: [
+      ...choices("deal-veg", "Plat", "plat", VEG_CHOICES),
+      ...choices("deal-veg", "Entrée", "entree", STARTER_CHOICES),
+      ...choices("deal-veg", "Boisson", "boisson", DRINK_CHOICES),
+    ],
+  },
+  {
+    id: "deal-duo",
+    slug: "formule-duo",
+    name: "Formule Duo",
+    category: "formules",
+    price: 34.9,
+    image: "/menu/duo.jpg",
+    description: DUO_DEAL,
+    isCombo: true,
+    variants: [
+      ...choices("deal-duo", "Plat 1", "plat1", CHICKEN_CHOICES),
+      ...choices("deal-duo", "Plat 2", "plat2", CHICKEN_CHOICES),
+      ...choices("deal-duo", "Entrée", "entree", STARTER_CHOICES),
+      ...choices("deal-duo", "Boisson 1", "boisson1", DRINK_CHOICES),
+      ...choices("deal-duo", "Boisson 2", "boisson2", DRINK_CHOICES),
+    ],
   },
   {
     id: "sp-1",
@@ -235,6 +329,9 @@ const DESCRIPTION_PAIRS: [string, string][] = [
     "For 2 people: 2 chicken curries of your choice from the dishes on the menu, 2 portions of white basmati rice, 2 crisp vegetarian samosas and 2 drinks 33 cl of your choice.",
     DUO,
   ],
+  ["For 1 person: choose a chicken dish, a starter and a 33 cl drink. Basmati rice included.", SOLO_DEAL],
+  ["For 1 person: choose a vegetarian dish, a starter and a 33 cl drink. Basmati rice included.", VEG_DEAL],
+  ["For 2 people: choose two chicken dishes, a starter and two 33 cl drinks. Basmati rice included.", DUO_DEAL],
   ["Chicken breast in a butter sauce with cream, cashews and cumin. Served with 1 portion of white basmati rice.", "Blanc de poulet, sauce au beurre, crème fraîche, noix de cajou et cumin. Servi avec 1 barquette de riz basmati blanc."],
   ["Tikka chicken in a garam masala sauce with onion, coriander, tomato, ginger, pepper and lemon. Served with 1 portion of white basmati rice.", "Poulet tikka à la sauce du garam masala, épices traditionnelles indiennes, oignons, coriandre, tomates, gingembre, poivrons et citron. Servi avec 1 barquette de riz basmati blanc."],
   ["Grilled chicken in a spiced tomato sauce with fresh tomatoes, onion and Indian spices. Served with 1 portion of white basmati rice.", "Poulet grillé à la sauce tomate épicée, tomates fraîches, oignons et épices indiennes. Servi avec 1 barquette de riz basmati blanc."],
@@ -262,6 +359,9 @@ const NAME_PAIRS: [string, string][] = [
   ["Lahore Discovery Menu", "Menu Découverte Lahore"],
   ["Gourmet Discovery Menu", "Menu Découverte Gourmande"],
   ["Lahore Duo Menu", "Formule Duo Lahore"],
+  ["Solo Menu", "Formule Solo"],
+  ["Vegetarian Menu", "Formule Végétarienne"],
+  ["Duo Menu", "Formule Duo"],
   ["Butter Chicken", "Butter Chicken"],
   ["Chicken Tikka Masala", "Poulet Tikka Masala"],
   ["Chicken Masala", "Chicken Masala"],

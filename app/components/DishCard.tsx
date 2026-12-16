@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Check, Heart, Plus, Star } from "lucide-react";
 import { DishImage } from "./DishImage";
+import { ItemSheet } from "./StoreOrder";
 import { dishDescription, dishName, dishPath, type Dish } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
 import { useCart } from "../context/CartContext";
@@ -15,12 +16,17 @@ export function DishCard({ dish }: { dish: Dish }) {
   const { t, lang } = useLanguage();
   const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
   const [added, setAdded] = useState(false);
+  const [sheet, setSheet] = useState(false);
   const saved = isInWishlist(dish.id);
   const orderable = dish.orderable !== false && dish.available !== false;
   const customizable = (dish.variants?.length ?? 0) > 0 || (dish.extras?.length ?? 0) > 0;
 
   const handleAdd = () => {
     if (!orderable) return;
+    if (customizable) {
+      setSheet(true);
+      return;
+    }
     addToCart({
       id: dish.id,
       productId: dish.id,
@@ -51,9 +57,9 @@ export function DishCard({ dish }: { dish: Dish }) {
   return (
     <article className="flex h-full flex-col overflow-hidden rounded-2xl border border-[#eee] bg-white shadow-[0_10px_28px_rgba(26,26,26,0.06)]">
       <div className="relative aspect-[4/3] bg-[#f4f4f4]">
-        <Link href={dishPath(dish)} className="absolute inset-0">
-          <DishImage src={dish.image} alt={dishName(dish.name, lang)} sizes="(max-width: 768px) 100vw, 280px" />
-        </Link>
+        <button type="button" onClick={() => setSheet(true)} className="absolute inset-0" aria-label={dishName(dish.name, lang)}>
+          <DishImage src={dish.image} alt="" sizes="(max-width: 768px) 100vw, 280px" />
+        </button>
         <button
           type="button"
           onClick={toggleSaved}
@@ -97,6 +103,7 @@ export function DishCard({ dish }: { dish: Dish }) {
           </button>
         </div>
       </div>
+      {sheet && <ItemSheet dish={dish} onClose={() => setSheet(false)} />}
     </article>
   );
 }

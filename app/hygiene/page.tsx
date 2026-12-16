@@ -19,8 +19,8 @@ export default function HygienePage() {
             "Chaque boîte est scellée et étiquetée avec le numéro de commande. Les mains sont lavées entre le poulet cru et le riz, les légumes ou les boissons prêts à servir.",
           )}</p>
           <p>{t(
-            "Hot dishes leave the pass above serving temperature. If a seal is broken when the bag arrives, call +92 42 111 228 325 and we will replace the dish.",
-            "Les plats chauds quittent le passe au-dessus de la température de service. Si un sceau est rompu à l’arrivée, appelez le +92 42 111 228 325 et le plat sera remplacé.",
+            "Hot dishes leave the pass above serving temperature. If a seal is broken when the bag arrives, call +33 6 41 16 54 97 and we will replace the dish.",
+            "Les plats chauds quittent le passe au-dessus de la température de service. Si un sceau est rompu à l’arrivée, appelez le +33 6 41 16 54 97 et le plat sera remplacé.",
           )}</p>
         </div>
       </main>

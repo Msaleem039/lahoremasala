@@ -4,7 +4,6 @@ import React, { useMemo, useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, Star } from "lucide-react";
 import { SiteShell } from "./SiteShell";
-import { ORDER_SERVICE_KEY } from "./OrderTypeDialog";
 import { DishCard } from "./DishCard";
 import { DishImage } from "./DishImage";
 import { ProductReviews } from "./ProductReviews";
@@ -33,11 +32,13 @@ export function ProductView({ product, related }: { product: Dish; related: Dish
     .map(([group, options]) => options.find((option) => option.id === variants[group] && option.available))
     .filter((option): option is NonNullable<Dish["variants"]>[number] => Boolean(option));
   const selectedExtras = (product.extras ?? []).filter((extra) => extras.includes(extra.id) && extra.available);
+  const mustChoose = Boolean(product.isCombo) && groups.length > 0;
+  const choicesReady = !mustChoose || groups.every(([group]) => selectedVariants.some((item) => item.group === group));
   const unit = product.price + selectedVariants.reduce((sum, item) => sum + item.priceDelta, 0) + selectedExtras.reduce((sum, item) => sum + item.price, 0);
   const optionsLabel = [...selectedVariants.map((item) => item.name), ...selectedExtras.map((item) => item.name)].join(", ");
 
   const add = () => {
-    if (!orderable) return;
+    if (!orderable || !choicesReady) return;
     addToCart(
       {
         id: product.id,
@@ -55,12 +56,6 @@ export function ProductView({ product, related }: { product: Dish; related: Dish
     );
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1200);
-  };
-
-  const takeaway = () => {
-    if (!orderable) return;
-    sessionStorage.setItem(ORDER_SERVICE_KEY, "pickup");
-    add();
   };
 
   return (
@@ -118,13 +113,18 @@ export function ProductView({ product, related }: { product: Dish; related: Dish
               ) : null}
             </div>
 
+            {mustChoose && (
+              <p className="mt-5 text-sm font-bold text-ink">{t("Choose one item in each part.", "Choisissez un élément dans chaque partie.")}</p>
+            )}
             {groups.map(([group, options]) => (
               <fieldset key={group} className="mt-5">
                 <legend className="text-sm font-bold">{group}</legend>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" onClick={() => setVariants((current) => ({ ...current, [group]: "" }))} className={`rounded-full border px-3 py-2 text-sm font-bold ${!variants[group] ? "border-terra bg-sage-soft/50" : "border-[#e5dcc8]"}`}>
-                    {t("Standard", "Standard")}
-                  </button>
+                  {!mustChoose && (
+                    <button type="button" onClick={() => setVariants((current) => ({ ...current, [group]: "" }))} className={`rounded-full border px-3 py-2 text-sm font-bold ${!variants[group] ? "border-terra bg-sage-soft/50" : "border-[#e5dcc8]"}`}>
+                      {t("Standard", "Standard")}
+                    </button>
+                  )}
                   {options.filter((option) => option.available).map((option) => (
                     <button
                       key={option.id}
@@ -168,11 +168,8 @@ export function ProductView({ product, related }: { product: Dish; related: Dish
                 <span className="w-6 text-center font-bold">{quantity}</span>
                 <button type="button" aria-label={t("Increase quantity", "Augmenter la quantité")} onClick={() => setQuantity((current) => Math.min(30, current + 1))} className="p-2"><Plus className="h-4 w-4" /></button>
               </div>
-              <button type="button" disabled={!orderable} onClick={add} className="rounded-full bg-terra px-6 py-3 font-bold text-ink disabled:opacity-50">
-                {added ? t("Added", "Ajouté") : `${t("Add", "Ajouter")} · ${formatPrice(unit * quantity)}`}
-              </button>
-              <button type="button" disabled={!orderable} onClick={takeaway} className="rounded-full border border-[#e7e7e7] bg-white px-6 py-3 font-bold text-ink hover:border-terra disabled:opacity-50">
-                {t("Takeaway", "À emporter")}
+              <button type="button" disabled={!orderable || !choicesReady} onClick={add} className="rounded-full bg-terra px-6 py-3 font-bold text-ink disabled:opacity-50">
+                {added ? t("Added", "Ajouté") : `${t("Add to order", "Ajouter à la commande")} · ${formatPrice(unit * quantity)}`}
               </button>
             </div>
           </div>
@@ -199,11 +196,8 @@ export function ProductView({ product, related }: { product: Dish; related: Dish
             <span className="w-5 text-center font-bold">{quantity}</span>
             <button type="button" aria-label={t("Increase quantity", "Augmenter la quantité")} onClick={() => setQuantity((current) => Math.min(30, current + 1))} className="p-3"><Plus className="h-4 w-4" /></button>
           </div>
-          <button type="button" disabled={!orderable} onClick={add} className="flex-1 rounded-full bg-terra py-3 text-sm font-bold text-ink disabled:opacity-50">
-            {orderable ? `${t("Add", "Ajouter")} · ${formatPrice(unit * quantity)}` : t("Unavailable", "Indisponible")}
-          </button>
-          <button type="button" disabled={!orderable} onClick={takeaway} className="rounded-full border border-[#e7e7e7] bg-white px-4 py-3 text-sm font-bold text-ink disabled:opacity-50">
-            {t("Takeaway", "À emporter")}
+          <button type="button" disabled={!orderable || !choicesReady} onClick={add} className="flex-1 rounded-full bg-terra py-3 text-sm font-bold text-ink disabled:opacity-50">
+            {!orderable ? t("Unavailable", "Indisponible") : !choicesReady ? t("Choose the menu", "Choisissez la formule") : `${t("Add to order", "Ajouter à la commande")} · ${formatPrice(unit * quantity)}`}
           </button>
         </div>
       </div>

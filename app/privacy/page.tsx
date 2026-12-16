@@ -22,7 +22,7 @@ export default function PrivacyPage() {
             "Cash on delivery stores your name, phone, and address with the order so the courier can find you. Clearing this browser’s site data removes those records.",
             "Le paiement à la livraison enregistre votre nom, votre téléphone et votre adresse avec la commande pour que le livreur vous trouve. Effacer les données du site dans ce navigateur supprime ces enregistrements.",
           )}</p>
-          <p>{t("Questions: support@masalahub.com.", "Questions : support@masalahub.com.")}</p>
+          <p>{t("Questions: tasteoflahoremasala59@gmail.com.", "Questions : tasteoflahoremasala59@gmail.com.")}</p>
         </div>
       </main>
     </SiteShell>

@@ -5,6 +5,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { SiteShell } from "../components/SiteShell";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
+import { SITE_ADDRESS, SITE_EMAIL, SITE_PHONE, SITE_PHONE_TEL } from "../lib/site";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
@@ -19,15 +20,19 @@ export default function ContactPage() {
           <p className="text-muted mt-3 mb-8">{t("Questions about a formule, a catering tray, or an order already on the way.", "Une question sur une formule, un plateau, ou une commande déjà en route.")}</p>
           <div className="space-y-5">
             {[
-              { icon: Phone, title: t("Phone", "Téléphone"), text: "+92 42 111 228 325" },
-              { icon: Mail, title: t("Email", "E-mail"), text: "support@masalahub.com" },
-              { icon: MapPin, title: t("Kitchen", "Cuisine"), text: "5/3 Contour de l'Église St Martin, 59100 Roubaix" },
+              { icon: Phone, title: t("Phone", "Téléphone"), text: SITE_PHONE, href: `tel:${SITE_PHONE_TEL}` },
+              { icon: Mail, title: t("Email", "E-mail"), text: SITE_EMAIL, href: `mailto:${SITE_EMAIL}` },
+              { icon: MapPin, title: t("Kitchen", "Cuisine"), text: SITE_ADDRESS, href: "" },
             ].map((item) => (
               <div key={item.title} className="flex items-center gap-4">
                 <div className="bg-sage-soft text-sage p-3 rounded-2xl"><item.icon className="w-5 h-5" /></div>
                 <div>
                   <p className="font-bold">{item.title}</p>
-                  <p className="text-sm text-muted">{item.text}</p>
+                  {item.href ? (
+                    <a href={item.href} className="text-sm text-muted break-all hover:text-terra">{item.text}</a>
+                  ) : (
+                    <p className="text-sm text-muted">{item.text}</p>
+                  )}
                 </div>
               </div>
             ))}

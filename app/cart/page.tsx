@@ -1,30 +1,24 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import { DishImage } from "../components/DishImage";
 import { Minus, Plus, Trash2 } from "lucide-react";
-import { ORDER_SERVICE_KEY } from "../components/OrderTypeDialog";
 import { SiteShell } from "../components/SiteShell";
 import { Recommendations } from "../components/Recommendations";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
 import { dishName } from "../data/menuData";
+import { useOrderService } from "../lib/orderService";
 import { formatPrice } from "../lib/pricing";
-import type { ServiceMode } from "../lib/rules";
 import { useQuote } from "../lib/useQuote";
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity } = useCart();
   const { info } = useCatalog();
   const { t, lang } = useLanguage();
-  const [chosen, setChosen] = useState<ServiceMode | null>(null);
-  useEffect(() => {
-    const stored = sessionStorage.getItem(ORDER_SERVICE_KEY);
-    if (stored === "pickup" || stored === "delivery") queueMicrotask(() => setChosen(stored));
-  }, []);
-  const service: ServiceMode = chosen ?? (info?.deliveryEnabled === false && info?.pickupEnabled ? "pickup" : "delivery");
+  const { service } = useOrderService();
   const { quote, loading } = useQuote(cart, { service, couponCode: "", scheduled: null, phone: "" });
   const lines = quote?.lines ?? [];
 

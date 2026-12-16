@@ -33,7 +33,21 @@ function fromList(products: Dish[], slug: string) {
 }
 
 async function loadProduct(slug: string) {
-  return fromList(DISHES, slug);
+  const local = fromList(DISHES, slug);
+  const base = process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
+  try {
+    const response = await fetch(`${base}/api/food/item/${encodeURIComponent(slug)}`, { cache: "no-store" });
+    if (response.ok) {
+      const data = (await response.json()) as { product?: Dish };
+      const product = data.product;
+      if (product?.isCombo && (product.variants?.length ?? 0) > 0) {
+        return { product: asProduct(product), related: local?.related ?? [] };
+      }
+    }
+  } catch {
+    // The menu copy still opens when the order API is offline.
+  }
+  return local;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {

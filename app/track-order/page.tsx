@@ -17,6 +17,7 @@ export default function TrackOrderPage() {
   const [phone, setPhone] = useState("");
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [error, setError] = useState("");
+  const [justPlaced, setJustPlaced] = useState(false);
 
   const lookup = async (id: string, nextPhone: string, token = "") => {
     setError("");
@@ -33,7 +34,9 @@ export default function TrackOrderPage() {
   };
 
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("id");
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    if (params.get("placed") === "1") queueMicrotask(() => setJustPlaced(true));
     if (!id) return;
     const token = sessionStorage.getItem(`mh_order_${id}`) ?? "";
     queueMicrotask(() => setOrderId(id));
@@ -70,7 +73,8 @@ export default function TrackOrderPage() {
   return (
     <SiteShell>
       <main className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="script-title mb-6 text-center text-4xl sm:text-6xl">{t("Track an order", "Suivre une commande")}</h1>
+        <h1 className="script-title mb-6 text-center text-4xl sm:text-6xl">{justPlaced ? t("Order placed", "Commande passée") : t("Track an order", "Suivre une commande")}</h1>
+        {justPlaced && <p className="mb-4 text-center text-sm text-muted">{t("The kitchen has the order. This page follows its status. Opening it does not mark the order as paid.", "La cuisine a la commande. Cette page suit son statut. L'ouvrir ne la marque pas comme payée.")}</p>}
         <form
           onSubmit={(event) => {
             event.preventDefault();

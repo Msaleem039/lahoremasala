@@ -9,9 +9,9 @@ import { useWishlist } from "../context/WishlistContext";
 import { useCatalog } from "../context/CatalogContext";
 import { Logo } from "./Logo";
 import { useLanguage } from "../context/LanguageContext";
+import { SITE_ADDRESS, SITE_PHONE, SITE_PHONE_TEL } from "../lib/site";
 
-const ADDRESS = "5/3 Contour de l'Église St Martin, 59100 Roubaix";
-const PHONE = "+92 42 111 228 325";
+export const ADDRESS = SITE_ADDRESS;
 
 const SOCIALS = [
   {
@@ -33,7 +33,7 @@ const SOCIALS = [
 ];
 
 function hoursLabel(hoursShort: string | undefined, french: boolean) {
-  const source = hoursShort && /\d/.test(hoursShort) ? hoursShort : "11:00 — 23:00";
+  const source = hoursShort && /\d/.test(hoursShort) ? hoursShort : "18:00 — 22:00";
   const match = source.match(/(\d{1,2}):(\d{2})\s*[—–-]\s*(\d{1,2}):(\d{2})/);
   if (!match) return french ? `Lun – Dim : ${source}` : `Mon – Sun: ${source}`;
   const [, openHour, openMinute, closeHour, closeMinute] = match;
@@ -75,9 +75,9 @@ export const Navbar: React.FC = () => {
               <Clock className="h-3.5 w-3.5 shrink-0 text-terra" strokeWidth={1.75} />
               <span className="whitespace-nowrap">{hoursLabel(info?.hoursShort, lang === "fr")}</span>
             </span>
-            <a href="tel:+9242111228325" className="flex min-w-0 items-center gap-1.5 hover:text-terra">
+            <a href={`tel:${SITE_PHONE_TEL}`} className="flex min-w-0 items-center gap-1.5 hover:text-terra">
               <Phone className="h-3.5 w-3.5 shrink-0 text-terra" strokeWidth={1.75} />
-              <span className="truncate">{PHONE}</span>
+              <span className="truncate">{SITE_PHONE}</span>
             </a>
           </div>
           <div className="flex shrink-0 items-center gap-1.5">

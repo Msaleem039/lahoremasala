@@ -7,6 +7,7 @@ import { DishCard } from "./components/DishCard";
 import { LinedHeading } from "./components/LinedHeading";
 import { DishImage } from "./components/DishImage";
 import { Hero } from "./components/Hero";
+import { HomeDeals } from "./components/HomeDeals";
 import { SiteShell } from "./components/SiteShell";
 import { categoryLabel, dishName, type Dish } from "./data/menuData";
 import { useCatalog } from "./context/CatalogContext";
@@ -54,6 +55,7 @@ export default function Home() {
   return (
     <SiteShell>
       <Hero />
+      <HomeDeals />
 
       <section className="mx-auto w-full max-w-7xl px-4 py-8 sm:px-6 lg:px-10">
         <div className="relative mb-8">

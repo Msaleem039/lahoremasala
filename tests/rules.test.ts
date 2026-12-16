@@ -13,7 +13,7 @@ import {
 } from "../app/lib/rules.ts";
 import { verifyStripeSignature } from "../app/lib/stripe.ts";
 
-const openMonday = new Date("2026-06-15T12:00:00Z");
+const openMonday = new Date("2026-06-15T17:00:00Z");
 
 test("prices stay tax inclusive", () => {
   assert.equal(includedVatCents(1580, 10), 144);

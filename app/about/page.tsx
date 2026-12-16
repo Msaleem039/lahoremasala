@@ -26,7 +26,7 @@ export default function AboutPage() {
             </p>
             <div className="mt-8 grid grid-cols-3 gap-2 border-t border-[#e5dcc8] pt-6 text-center sm:gap-4 sm:text-left">
               <div><p className="font-serif text-4xl text-terra">30m</p><p className="text-xs text-muted">{t("Typical delivery", "Livraison habituelle")}</p></div>
-              <div><p className="font-serif text-4xl text-terra">22</p><p className="text-xs text-muted">{t("Dishes on the card", "Plats à la carte")}</p></div>
+              <div><p className="font-serif text-4xl text-terra">25</p><p className="text-xs text-muted">{t("Dishes on the card", "Plats à la carte")}</p></div>
               <div><p className="font-serif text-4xl text-terra">{info?.hoursShort ? info.hoursShort.replace(" — ", "–") : "—"}</p><p className="text-xs text-muted">{t("Kitchen hours", "Horaires")}</p></div>
             </div>
           </div>
