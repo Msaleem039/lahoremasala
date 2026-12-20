@@ -52,6 +52,7 @@ export type PublicInfo = {
   prepMinutes: number;
   vatRate: number;
   allowScheduled: boolean;
+  stripePublishableKey?: string;
 };
 
 export type QuoteResult = {

@@ -5,12 +5,47 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { SiteShell } from "../components/SiteShell";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
+import { apiFetch } from "../lib/clientApi";
 import { SITE_ADDRESS, SITE_EMAIL, SITE_PHONE, SITE_PHONE_TEL } from "../lib/site";
 
 export default function ContactPage() {
   const [sent, setSent] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [message, setMessage] = useState("");
   const { info } = useCatalog();
   const { t } = useLanguage();
+
+  const submit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError("");
+    if (email.trim().toLowerCase() === SITE_EMAIL) {
+      setError(t("Use your own email so the kitchen can reply.", "Utilisez votre propre e-mail pour que la cuisine puisse répondre."));
+      return;
+    }
+    setSending(true);
+    try {
+      const response = await apiFetch("/api/user/contact", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ name, email, message }),
+      });
+      if (!response.ok) {
+        setError(t("The message could not be sent. Call the kitchen or try again shortly.", "Le message n'a pas pu être envoyé. Appelez la cuisine ou réessayez."));
+        return;
+      }
+      setSent(true);
+      setName("");
+      setEmail("");
+      setMessage("");
+    } catch {
+      setError(t("The message could not be sent. Call the kitchen or try again shortly.", "Le message n'a pas pu être envoyé. Appelez la cuisine ou réessayez."));
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <SiteShell>
@@ -48,23 +83,18 @@ export default function ContactPage() {
             </div>
           </div>
         ) : (
-          <form
-            className="bg-card rounded-3xl border border-[#e5dcc8] p-6 sm:p-8 space-y-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              setSent(true);
-            }}
-          >
+          <form className="bg-card rounded-3xl border border-[#e5dcc8] p-6 sm:p-8 space-y-4" onSubmit={submit}>
             <label className="block text-sm font-bold">{t("Full name", "Nom complet")}
-              <input required className="field mt-1" />
+              <input required className="field mt-1" value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" />
             </label>
             <label className="block text-sm font-bold">{t("Email", "E-mail")}
-              <input required type="email" className="field mt-1" />
+              <input required type="email" className="field mt-1" value={email} onChange={(event) => setEmail(event.target.value)} autoComplete="email" />
             </label>
             <label className="block text-sm font-bold">{t("Message", "Message")}
-              <textarea required rows={4} className="field mt-1" />
+              <textarea required rows={4} className="field mt-1" value={message} onChange={(event) => setMessage(event.target.value)} />
             </label>
-            <button type="submit" className="w-full bg-terra text-ink font-bold py-3.5 rounded-full">{t("Send message", "Envoyer")}</button>
+            {error && <p className="text-sm font-semibold text-terra-deep">{error}</p>}
+            <button type="submit" disabled={sending} className="w-full bg-terra text-ink font-bold py-3.5 rounded-full disabled:opacity-50">{sending ? t("Sending…", "Envoi…") : t("Send message", "Envoyer")}</button>
           </form>
         )}
       </main>
