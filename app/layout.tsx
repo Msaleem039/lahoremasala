@@ -30,14 +30,14 @@ export const metadata: Metadata = {
   title: "Taste of Lahore Masala — Formules, currys et biryani",
   description: "Commandez les formules, plats poulet, biryani, plats végétariens et entrées de Taste of Lahore Masala.",
   icons: {
-    icon: [{ url: "/logo.png", type: "image/png" }],
-    shortcut: ["/logo.png"],
-    apple: [{ url: "/logo.png", type: "image/png" }],
+    icon: [{ url: "/logo-mark.png", type: "image/png" }],
+    shortcut: ["/logo-mark.png"],
+    apple: [{ url: "/logo-mark.png", type: "image/png" }],
   },
   openGraph: {
     title: "Taste of Lahore Masala",
     description: "Cuisine pakistanaise et indienne.",
-    images: [{ url: "/logo.png", alt: "Taste of Lahore Masala" }],
+    images: [{ url: "/logo-mark.png", alt: "Taste of Lahore Masala" }],
   },
   other: { google: "notranslate" },
 };

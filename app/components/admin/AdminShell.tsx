@@ -1,15 +1,16 @@
 "use client";
 
 import React, { useState } from "react";
-import { ClipboardList, Clock, LogOut, Menu, Star, Tag, UtensilsCrossed, X } from "lucide-react";
+import { ClipboardList, Clock, LogOut, Menu, Sparkles, Star, Tag, UtensilsCrossed, X } from "lucide-react";
 import { Logo } from "../Logo";
 import { useLanguage } from "../../context/LanguageContext";
 
-export type AdminSection = "orders" | "products" | "reviews" | "promotions" | "hours";
+export type AdminSection = "orders" | "products" | "week-deal" | "reviews" | "promotions" | "hours";
 
 const TITLES: Record<AdminSection, { en: string; fr: string }> = {
   orders: { en: "Orders", fr: "Commandes" },
   products: { en: "Products", fr: "Produits" },
+  "week-deal": { en: "Week deal", fr: "Offre de la semaine" },
   reviews: { en: "Reviews", fr: "Avis" },
   promotions: { en: "Promotions", fr: "Promotions" },
   hours: { en: "Hours", fr: "Horaires" },
@@ -39,6 +40,7 @@ export function AdminShell({
   const items: { id: AdminSection; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "orders", icon: ClipboardList },
     { id: "products", icon: UtensilsCrossed },
+    { id: "week-deal", icon: Sparkles },
     { id: "reviews", icon: Star },
     { id: "promotions", icon: Tag },
     { id: "hours", icon: Clock },

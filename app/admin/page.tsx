@@ -8,6 +8,7 @@ import { OrdersPanel } from "../components/admin/OrdersPanel";
 import { ProductsPanel } from "../components/admin/ProductsPanel";
 import { PromotionsPanel } from "../components/admin/PromotionsPanel";
 import { ReviewsPanel } from "../components/admin/ReviewsPanel";
+import { WeekDealPanel } from "../components/admin/WeekDealPanel";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch } from "../lib/clientApi";
 import type { PublicOrder } from "../lib/types";
@@ -89,6 +90,7 @@ export default function AdminPage() {
     >
       {section === "orders" && <OrdersPanel orders={orders} onOrders={setOrders} />}
       {section === "products" && <ProductsPanel />}
+      {section === "week-deal" && <WeekDealPanel />}
       {section === "reviews" && <ReviewsPanel />}
       {section === "promotions" && <PromotionsPanel />}
       {section === "hours" && <HoursPanel />}

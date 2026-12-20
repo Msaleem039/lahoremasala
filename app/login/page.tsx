@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 import { SiteShell } from "../components/SiteShell";
 import { useAuth } from "../context/AuthContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -16,6 +17,7 @@ export default function LoginPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
 
   const submit = async (event: React.FormEvent) => {
@@ -57,7 +59,25 @@ export default function LoginPage() {
             <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="field mt-1" autoComplete="username" required />
           </label>
           <label className="block text-sm font-bold">{t("Password", "Mot de passe")}
-            <input type="password" value={password} onChange={(event) => setPassword(event.target.value)} className="field mt-1" autoComplete={mode === "login" ? "current-password" : "new-password"} required />
+            <span className="relative mt-1 block">
+              <input
+                type={showPassword ? "text" : "password"}
+                value={password}
+                onChange={(event) => setPassword(event.target.value)}
+                className="field pr-12"
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                className="absolute inset-y-0 right-0 flex w-12 items-center justify-center text-muted hover:text-ink"
+                aria-label={showPassword ? t("Hide password", "Masquer le mot de passe") : t("Show password", "Afficher le mot de passe")}
+                aria-pressed={showPassword}
+              >
+                {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+              </button>
+            </span>
           </label>
           {error && <p className="text-sm font-semibold text-terra-deep">{error}</p>}
           <button type="submit" className="w-full bg-terra hover:bg-terra-deep text-ink font-bold py-3.5 rounded-full">

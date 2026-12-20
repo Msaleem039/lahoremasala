@@ -3,14 +3,24 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChefHat, Clock, Heart, Leaf, Star } from "lucide-react";
+import { ChefHat, Clock, Heart, Leaf, Sparkles, Star } from "lucide-react";
 import { DishImage } from "./DishImage";
 import { dishDescription, dishName, dishPath, type Dish } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
+import { apiFetch } from "../lib/clientApi";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
 
 const HERO_IDS = ["sp-1", "by-1", "pk-2", "en-1", "vg-3"];
+
+type WeekDeal = {
+  name: string;
+  description: string;
+  price: number;
+  previousPrice: number | null;
+  image: string;
+  active: boolean;
+};
 
 function Stars({ value }: { value: number }) {
   return (
@@ -30,18 +40,36 @@ export const Hero: React.FC = () => {
   const slides = heroDishes.length > 0 ? heroDishes : dishes.slice(0, 5);
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [deal, setDeal] = useState<WeekDeal | null>(null);
   const count = slides.length;
   const dish = slides[active];
+  const featuredImage = deal?.image || dish?.image || "";
+  const featuredName = deal?.name || (dish ? dishName(dish.name, lang) : "");
+  const featuredDescription = deal?.description || (dish ? dishDescription(dish.description, lang) : "");
+  const featuredPrice = deal?.price ?? dish?.price;
 
   useEffect(() => {
-    if (paused || count < 2) return;
+    let cancelled = false;
+    apiFetch("/api/food/week-deal")
+      .then((response) => response.json())
+      .then((data) => {
+        if (!cancelled && data.deal?.active) setDeal(data.deal);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (deal || paused || count < 2) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
     const timer = window.setInterval(() => {
       setActive((current) => (current + 1) % count);
     }, 5000);
     return () => window.clearInterval(timer);
-  }, [paused, count]);
+  }, [deal, paused, count]);
 
   useEffect(() => {
     if (count > 0 && active >= count) queueMicrotask(() => setActive(0));
@@ -56,9 +84,16 @@ export const Hero: React.FC = () => {
     : t("Open daily", "Ouvert tous les jours");
 
   return (
-    <section className="relative overflow-hidden bg-white">
-      <div className="relative mx-auto grid items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-6 lg:px-10 lg:py-14">
+    <section className="relative overflow-hidden bg-[radial-gradient(circle_at_top_left,#fff7ef_0%,#ffffff_42%,#fff4ea_100%)]">
+      <div className="pointer-events-none absolute -left-16 top-10 h-40 w-40 rounded-full bg-[#ffe0c2]/70 blur-3xl" />
+      <div className="pointer-events-none absolute bottom-0 right-0 h-52 w-52 rounded-full bg-[#ffd7b0]/50 blur-3xl" />
+
+      <div className="relative mx-auto grid items-center gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:gap-8 lg:px-10 lg:py-16">
         <div>
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#f4d4bc] bg-white/80 px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-terra shadow-sm">
+            <Sparkles className="h-3.5 w-3.5" />
+            {deal ? t("Deal of the week", "Offre de la semaine") : t("Fresh from the kitchen", "Tout juste sorti de cuisine")}
+          </p>
           <h1 className="font-serif text-[2.45rem] font-semibold italic leading-[0.95] text-ink sm:text-6xl lg:text-[4.15rem]">
             {t("Taste the", "Savourez le")}{" "}
             <span className="font-script text-[1.15em] font-normal not-italic text-ink">{t("Happiness", "bonheur")}</span>
@@ -67,19 +102,36 @@ export const Hero: React.FC = () => {
             <span className="font-script text-[1.15em] font-normal not-italic text-ink">{t("Bite", "bouchée")}</span>
           </h1>
           <p className="mt-5 max-w-md text-sm leading-relaxed text-muted sm:text-base">
-            {t(
-              "Delicious meals made with love and fresh ingredients.",
-              "Des plats délicieux préparés avec amour et des ingrédients frais.",
-            )}
+            {deal
+              ? deal.description
+              : t(
+                  "Delicious meals made with love and fresh ingredients.",
+                  "Des plats délicieux préparés avec amour et des ingrédients frais.",
+                )}
           </p>
+
+          {deal && (
+            <div className="mt-6 max-w-md rounded-[1.6rem] border border-[#f4d4bc] bg-white/90 p-4 shadow-[0_16px_36px_rgba(239,125,36,0.12)]">
+              <p className="text-xs font-bold uppercase tracking-[0.14em] text-terra">{t("This week", "Cette semaine")}</p>
+              <p className="mt-1 font-serif text-2xl text-ink">{deal.name}</p>
+              <p className="mt-2 flex items-end gap-2">
+                <span className="text-2xl font-extrabold text-ink">{formatPrice(deal.price)}</span>
+                {deal.previousPrice ? <span className="pb-0.5 text-sm font-semibold text-muted line-through">{formatPrice(deal.previousPrice)}</span> : null}
+              </p>
+            </div>
+          )}
+
           <div className="mt-7 flex flex-wrap gap-3">
             <button
               type="button"
               onClick={begin}
               className="rounded-full bg-terra px-6 py-3 text-sm font-bold text-ink shadow-sm hover:bg-terra-deep"
             >
-              {t("Order Online", "Commander en ligne")}
+              {deal ? t("Order the deal", "Commander l'offre") : t("Order Online", "Commander en ligne")}
             </button>
+            <Link href="/menu" className="rounded-full border border-[#f4d4bc] bg-white px-6 py-3 text-sm font-bold text-ink hover:bg-[#fff3e8]">
+              {t("See the menu", "Voir la carte")}
+            </Link>
           </div>
           <p className="mt-5 flex items-center gap-2 text-sm text-muted">
             <Clock className="h-4 w-4" />
@@ -123,10 +175,10 @@ export const Hero: React.FC = () => {
           </svg>
 
           <div className="absolute inset-[9%] overflow-hidden rounded-full border-[8px] border-white bg-white shadow-[0_18px_40px_rgba(26,26,26,0.12)] sm:border-[10px]">
-            {dish && (
+            {featuredImage && (
               <DishImage
-                src={dish.image}
-                alt={dishName(dish.name, lang)}
+                src={featuredImage}
+                alt={featuredName}
                 priority
                 className="object-cover object-center"
                 sizes="(max-width: 1024px) 80vw, 460px"
@@ -134,19 +186,25 @@ export const Hero: React.FC = () => {
             )}
           </div>
 
-          {dish && (
+          {deal && (
+            <span className="absolute right-[8%] top-[12%] z-20 rounded-full bg-terra px-3 py-1 text-xs font-extrabold uppercase tracking-[0.12em] text-ink shadow-md">
+              {t("Week deal", "Offre")}
+            </span>
+          )}
+
+          {(deal || dish) && (
             <Link
-              href={dishPath(dish)}
-              className="absolute bottom-[7%] left-0 z-20 flex w-[13.5rem] gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_rgba(26,26,26,0.12)] sm:w-[15rem]"
+              href={deal ? "/menu" : dishPath(dish as Dish)}
+              className="absolute bottom-[7%] left-0 z-20 flex w-[14.5rem] gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_rgba(26,26,26,0.12)] sm:w-[16rem]"
             >
               <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
-                <DishImage src={dish.image} alt="" sizes="56px" />
+                <DishImage src={featuredImage} alt="" sizes="56px" />
               </span>
               <span className="min-w-0">
-                <span className="block truncate text-sm font-bold text-ink">{dishName(dish.name, lang)}</span>
-                <Stars value={Math.round(dish.reviewAverage ?? dish.rating ?? 5)} />
-                <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted">{dishDescription(dish.description, lang)}</span>
-                <span className="mt-1 block text-sm font-extrabold text-ink">{formatPrice(dish.price)}</span>
+                <span className="block truncate text-sm font-bold text-ink">{featuredName}</span>
+                {!deal && dish ? <Stars value={Math.round(dish.reviewAverage ?? dish.rating ?? 5)} /> : <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">{t("Limited offer", "Offre limitée")}</span>}
+                <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted">{featuredDescription}</span>
+                {featuredPrice !== undefined && <span className="mt-1 block text-sm font-extrabold text-ink">{formatPrice(featuredPrice)}</span>}
               </span>
             </Link>
           )}
