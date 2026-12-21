@@ -155,6 +155,7 @@ export default function CheckoutPage() {
       });
       const data = await response.json();
       if (!response.ok) {
+        if (data.order?.accessToken && data.order?.id) sessionStorage.setItem(`mh_order_${data.order.id}`, data.order.accessToken);
         setError(errorText(data.error || "generic", lang));
         return;
       }
@@ -163,6 +164,14 @@ export default function CheckoutPage() {
       sessionStorage.removeItem("mh_checkout_key");
       localStorage.setItem(PROFILE_KEY, JSON.stringify({ name, phone, email, address }));
       clearCart();
+      if (method === "online") {
+        if (!data.checkoutUrl) {
+          setError(errorText("stripe_unavailable", lang));
+          return;
+        }
+        window.location.assign(data.checkoutUrl);
+        return;
+      }
       router.push(`/track-order?id=${encodeURIComponent(order.id)}&placed=1`);
     } catch {
       setError(errorText("generic", lang));

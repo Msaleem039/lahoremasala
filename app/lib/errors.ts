@@ -38,6 +38,7 @@ export const ERROR_TEXT: Record<string, { en: string; fr: string }> = {
   review_body: { en: "Write at least 10 characters.", fr: "Écrivez au moins 10 caractères." },
   allergen_claim: { en: "Do not enter an unverified allergen-free claim.", fr: "N'indiquez pas une mention « sans allergène » non vérifiée." },
   payment_locked: { en: "Online payments are confirmed only by the payment provider.", fr: "Un paiement en ligne n'est confirmé que par le prestataire." },
+  stripe_unavailable: { en: "Online payment could not be started. Please try again.", fr: "Le paiement en ligne n'a pas pu démarrer. Réessayez." },
   not_found: { en: "Nothing matched that reference.", fr: "Aucune commande ne correspond." },
 };
 

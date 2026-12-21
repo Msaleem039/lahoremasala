@@ -19,6 +19,8 @@ export default function TrackOrderPage() {
   const [order, setOrder] = useState<PublicOrder | null>(null);
   const [error, setError] = useState("");
   const [justPlaced, setJustPlaced] = useState(false);
+  const [cancelled, setCancelled] = useState(false);
+  const [paying, setPaying] = useState(false);
 
   const lookup = async (id: string, nextPhone: string, token = "") => {
     setError("");
@@ -37,12 +39,25 @@ export default function TrackOrderPage() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
+    const sessionId = params.get("session_id");
     if (params.get("placed") === "1") queueMicrotask(() => setJustPlaced(true));
+    if (params.get("cancelled") === "1") queueMicrotask(() => setCancelled(true));
     if (!id) return;
     const token = sessionStorage.getItem(`mh_order_${id}`) ?? "";
     queueMicrotask(() => setOrderId(id));
     if (!token) return;
-    apiFetch(`/api/order/track/${encodeURIComponent(id)}`, { headers: { "x-order-token": token } })
+    const headers = { "x-order-token": token, "content-type": "application/json" };
+    const load = sessionId
+      ? apiFetch("/api/order/verify", {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ orderId: id, sessionId }),
+        }).then(async (response) => {
+          if (response.ok) return response;
+          return apiFetch(`/api/order/track/${encodeURIComponent(id)}`, { headers: { "x-order-token": token } });
+        })
+      : apiFetch(`/api/order/track/${encodeURIComponent(id)}`, { headers: { "x-order-token": token } });
+    load
       .then((response) => response.json().then((data) => ({ ok: response.ok, data })))
       .then(({ ok, data }) => {
         if (!ok) {
@@ -76,6 +91,7 @@ export default function TrackOrderPage() {
       <main className="max-w-3xl mx-auto px-4 py-12">
         <h1 className="script-title mb-6 text-center text-4xl sm:text-6xl">{justPlaced ? t("Order placed", "Commande passée") : t("Track an order", "Suivre une commande")}</h1>
         {justPlaced && <p className="mb-4 text-center text-sm text-muted">{t("The kitchen has the order. This page follows its status. Opening it does not mark the order as paid.", "La cuisine a la commande. Cette page suit son statut. L'ouvrir ne la marque pas comme payée.")}</p>}
+        {cancelled && <p className="mb-4 text-center text-sm font-semibold text-terra-deep">{t("Online payment was cancelled. You can pay now or follow the order.", "Le paiement en ligne a été annulé. Vous pouvez payer maintenant ou suivre la commande.")}</p>}
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -100,6 +116,37 @@ export default function TrackOrderPage() {
               </div>
               <p className="font-bold">{formatPrice(order.total)}</p>
             </div>
+            {order.paymentMethod === "online" && order.paymentStatus !== "paid" && (
+              <button
+                type="button"
+                disabled={paying}
+                onClick={async () => {
+                  setPaying(true);
+                  setError("");
+                  try {
+                    const token = sessionStorage.getItem(`mh_order_${order.id}`) ?? "";
+                    const response = await apiFetch("/api/order/pay", {
+                      method: "POST",
+                      headers: { "content-type": "application/json", ...(token ? { "x-order-token": token } : {}) },
+                      body: JSON.stringify({ orderId: order.id, phone }),
+                    });
+                    const data = await response.json();
+                    if (!response.ok || !data.checkoutUrl) {
+                      setError(errorText(data.error || "stripe_unavailable", lang));
+                      return;
+                    }
+                    window.location.assign(data.checkoutUrl);
+                  } catch {
+                    setError(errorText("generic", lang));
+                  } finally {
+                    setPaying(false);
+                  }
+                }}
+                className="mb-6 rounded-full bg-terra px-5 py-3 text-sm font-bold text-ink disabled:opacity-50"
+              >
+                {t("Pay now", "Payer maintenant")}
+              </button>
+            )}
             {order.status === "cancelled" ? (
               <p className="mb-6 font-bold text-terra-deep">{t("This order was cancelled.", "Cette commande a été annulée.")}</p>
             ) : order.status === "pending" ? (
