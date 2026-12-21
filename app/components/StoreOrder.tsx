@@ -16,8 +16,8 @@ export function OrderModeBar() {
   const { t } = useLanguage();
   const { info } = useCatalog();
   const { service, choose } = useOrderService();
-  const deliveryReady = !info || (info.deliveryEnabled && (info.deliveryOpen || info.allowScheduled));
-  const pickupReady = !info || (info.pickupEnabled && (info.pickupOpen || info.allowScheduled));
+  const deliveryReady = !info || info.deliveryEnabled;
+  const pickupReady = !info || info.pickupEnabled;
 
   useEffect(() => {
     if (!info) return;

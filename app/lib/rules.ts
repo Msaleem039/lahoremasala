@@ -200,10 +200,8 @@ export function orderingDecision(
 ) {
   if (service === "delivery" && !settings.deliveryEnabled) return { ok: false as const, code: "delivery_off" };
   if (service === "pickup" && !settings.pickupEnabled) return { ok: false as const, code: "pickup_off" };
-  const openNow = isOpenAt(now, settings, closures, service);
   if (!scheduled) {
-    if (openNow) return { ok: true as const, scheduledFor: null as string | null };
-    return { ok: false as const, code: "closed", nextOpenAt: nextOpening(now, settings, closures, service) };
+    return { ok: true as const, scheduledFor: null as string | null };
   }
   if (!settings.allowScheduled && service !== "pickup") return { ok: false as const, code: "schedule_disabled" };
   const when = wallTimeToUtc(scheduled.date, scheduled.time, settings.timezone);

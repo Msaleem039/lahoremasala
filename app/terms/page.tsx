@@ -28,8 +28,8 @@ export default function TermsPage() {
           </p>
           <p>
             {t(
-              "Ordering follows the restaurant schedule and timezone. Immediate orders are refused while the kitchen is closed, unless scheduled ordering is enabled.",
-              "Les commandes suivent le planning et le fuseau du restaurant. Une commande immédiate est refusée lorsque la cuisine est fermée, sauf si les commandes programmées sont activées.",
+              "Orders can be placed before opening. The kitchen prepares them from the restaurant schedule and timezone.",
+              "Les commandes peuvent être passées avant l'ouverture. La cuisine les prépare selon le planning et le fuseau du restaurant.",
             )}
             {info?.hoursShort ? ` ${info.hoursShort} (${info.timezone}).` : ""}
           </p>

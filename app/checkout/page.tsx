@@ -73,8 +73,6 @@ export default function CheckoutPage() {
   const [method, setMethod] = useState<PaymentMethod>("cod");
   const [coupon, setCoupon] = useState("");
   const [appliedCoupon, setAppliedCoupon] = useState("");
-  const [scheduleDate, setScheduleDate] = useState("");
-  const [scheduleTime, setScheduleTime] = useState("");
   const [pickupWhen, setPickupWhen] = useState("asap");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -85,8 +83,8 @@ export default function CheckoutPage() {
   const [submitting, setSubmitting] = useState(false);
   const [idempotencyKey, setIdempotencyKey] = useState("");
   const { service, choose } = useOrderService();
-  const deliveryReady = !info || (info.deliveryEnabled && (info.deliveryOpen || info.allowScheduled));
-  const pickupReady = !info || (info.pickupEnabled && (info.pickupOpen || info.allowScheduled));
+  const deliveryReady = !info || info.deliveryEnabled;
+  const pickupReady = !info || info.pickupEnabled;
 
   useEffect(() => {
     const existing = sessionStorage.getItem("mh_checkout_key");
@@ -120,11 +118,10 @@ export default function CheckoutPage() {
     });
   }, [user]);
 
-  const needsSchedule = Boolean(service === "delivery" && info && !info.openNow && info.allowScheduled);
   const pickupSlot = service === "pickup" && pickupWhen.includes("|")
     ? { date: pickupWhen.split("|")[0], time: pickupWhen.split("|")[1] }
     : null;
-  const scheduled = pickupSlot ?? (needsSchedule && scheduleDate && scheduleTime ? { date: scheduleDate, time: scheduleTime } : null);
+  const scheduled = pickupSlot;
   const { quote } = useQuote(cart, { service, couponCode: appliedCoupon, scheduled, phone });
 
   const placeOrder = async (event: React.FormEvent) => {
@@ -207,16 +204,6 @@ export default function CheckoutPage() {
                       ))}
                     </select>
                   </label>
-                )}
-                {needsSchedule && (
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    <label className="text-sm font-bold">{t("Date", "Date")}
-                      <input type="date" required className="field mt-1" value={scheduleDate} onChange={(event) => setScheduleDate(event.target.value)} />
-                    </label>
-                    <label className="text-sm font-bold">{t("Time", "Heure")} ({info?.timezone})
-                      <input type="time" required className="field mt-1" value={scheduleTime} onChange={(event) => setScheduleTime(event.target.value)} />
-                    </label>
-                  </div>
                 )}
                 <h3 className="font-serif text-2xl">{t("2 · Your details", "2 · Vos informations")}</h3>
                 <label className="block text-sm font-bold">{t("Full name", "Nom complet")}

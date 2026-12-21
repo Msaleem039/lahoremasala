@@ -153,13 +153,13 @@ test("reviews are limited to the customer completed order item", () => {
   assert.equal(createReview(database, stranger.user.id, { productId: "sp-1", orderItemId: itemId, rating: 1, body: "Je n'ai pas commandé." }).code, "review_forbidden");
 });
 
-test("the kitchen can refuse immediate orders when closed", () => {
+test("orders can be placed before opening time", () => {
   const database = db();
   const info = publicInfo(database, now);
   assert.equal(saveRestaurantSettings(database, { ...info, hours: { "0": [], "1": [], "2": [], "3": [], "4": [], "5": [], "6": [] } }).ok, true);
-  const quote = quoteCart(database, { lines: [{ productId: "na-3", quantity: 1 }], service: "delivery" }, now);
-  assert.equal(quote.orderingCode, "closed");
-  assert.equal(quote.canSubmit, false);
+  const quote = quoteCart(database, { lines: [{ productId: "sp-1", quantity: 1 }], service: "delivery" }, now);
+  assert.equal(quote.orderingCode, "ok");
+  assert.equal(quote.canSubmit, true);
 });
 
 test("suggestions skip the basket and unavailable dishes", () => {
