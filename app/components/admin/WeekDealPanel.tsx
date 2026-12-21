@@ -13,6 +13,7 @@ type WeekDeal = {
   description: string;
   price: number;
   previousPrice: number | null;
+  offerType: "price" | "bogo";
   image: string;
   active: boolean;
 };
@@ -22,6 +23,7 @@ const emptyDeal = (): WeekDeal => ({
   description: "",
   price: 0,
   previousPrice: null,
+  offerType: "price",
   image: "",
   active: true,
 });
@@ -40,7 +42,7 @@ export function WeekDealPanel() {
       .then((response) => response.json())
       .then((data) => {
         if (!data.deal) return;
-        setDeal(data.deal);
+        setDeal({ ...data.deal, offerType: data.deal.offerType === "bogo" ? "bogo" : "price" });
         setPrice(String(data.deal.price ?? ""));
         setPreviousPrice(data.deal.previousPrice ? String(data.deal.previousPrice) : "");
       })
@@ -77,13 +79,14 @@ export function WeekDealPanel() {
           description: deal.description.trim(),
           price: nextPrice,
           previousPrice: nextPrevious,
+          offerType: deal.offerType,
           image: deal.image,
           active: deal.active,
         }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || "generic");
-      setDeal(data.deal);
+      setDeal({ ...data.deal, offerType: data.deal.offerType === "bogo" ? "bogo" : "price" });
       setPrice(String(data.deal.price));
       setPreviousPrice(data.deal.previousPrice ? String(data.deal.previousPrice) : "");
       setError("");
@@ -100,8 +103,14 @@ export function WeekDealPanel() {
       <form onSubmit={save} className="space-y-4 rounded-3xl border border-[#e4d8c4] bg-card p-5 sm:p-6">
         <div>
           <h1 className="font-serif text-4xl">{t("Deal of the week", "Offre de la semaine")}</h1>
-          <p className="mt-2 text-sm text-muted">{t("This offer is shown in the homepage hero.", "Cette offre s'affiche dans le bandeau d'accueil.")}</p>
+          <p className="mt-2 text-sm text-muted">{t("Customers order this deal from the homepage. The bill shows the week-deal discount.", "Les clients commandent cette offre depuis l'accueil. Le ticket affiche la réduction de l'offre.")}</p>
         </div>
+        <label className="block text-sm font-bold">{t("Offer type", "Type d'offre")}
+          <select className="field mt-1" value={deal.offerType} onChange={(event) => setDeal({ ...deal, offerType: event.target.value === "bogo" ? "bogo" : "price" })}>
+            <option value="price">{t("Deal price", "Prix de l'offre")}</option>
+            <option value="bogo">{t("Buy 1 get 1 free", "1 acheté, 1 offert")}</option>
+          </select>
+        </label>
         <label className="block text-sm font-bold">{t("Name", "Nom")}
           <input className="field mt-1" value={deal.name} onChange={(event) => setDeal({ ...deal, name: event.target.value })} />
         </label>
@@ -109,11 +118,11 @@ export function WeekDealPanel() {
           <textarea className="field mt-1" rows={4} value={deal.description} onChange={(event) => setDeal({ ...deal, description: event.target.value })} />
         </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-bold">{t("Deal price (€)", "Prix de l'offre (€)")}
+          <label className="block text-sm font-bold">{deal.offerType === "bogo" ? t("Price of one item (€)", "Prix d'un article (€)") : t("Deal price (€)", "Prix de l'offre (€)")}
             <input className="field mt-1" inputMode="decimal" value={price} onChange={(event) => setPrice(event.target.value)} />
           </label>
           <label className="block text-sm font-bold">{t("Previous price, optional", "Ancien prix, facultatif")}
-            <input className="field mt-1" inputMode="decimal" value={previousPrice} onChange={(event) => setPreviousPrice(event.target.value)} />
+            <input className="field mt-1" inputMode="decimal" value={previousPrice} onChange={(event) => setPreviousPrice(event.target.value)} disabled={deal.offerType === "bogo"} />
           </label>
         </div>
         <label className="block text-sm font-bold">{t("Photo", "Photo")}
@@ -139,8 +148,13 @@ export function WeekDealPanel() {
         <p className="mt-1 text-sm text-muted">{deal.description || t("The description appears here.", "La description apparaît ici.")}</p>
         <p className="mt-3 text-lg font-extrabold">
           {price ? formatPrice(Number(price.replace(",", ".")) || 0) : "—"}
-          {previousPrice ? <span className="ml-2 text-sm font-semibold text-muted line-through">{formatPrice(Number(previousPrice.replace(",", ".")) || 0)}</span> : null}
+          {deal.offerType === "bogo" && price ? (
+            <span className="ml-2 text-sm font-semibold text-muted line-through">{formatPrice((Number(price.replace(",", ".")) || 0) * 2)}</span>
+          ) : previousPrice ? (
+            <span className="ml-2 text-sm font-semibold text-muted line-through">{formatPrice(Number(previousPrice.replace(",", ".")) || 0)}</span>
+          ) : null}
         </p>
+        {deal.offerType === "bogo" ? <p className="mt-1 text-sm font-bold text-terra">{t("Bill: 2 items, one free.", "Ticket : 2 articles, dont 1 offert.")}</p> : null}
       </aside>
     </div>
   );

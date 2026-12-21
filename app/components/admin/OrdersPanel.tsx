@@ -8,6 +8,7 @@ import { useLanguage } from "../../context/LanguageContext";
 import type { PaymentStatus } from "../../lib/rules";
 import { apiFetch } from "../../lib/clientApi";
 import type { PublicOrder } from "../../lib/types";
+import { billLineAmount, isWeekDeal, weekDealNote } from "../../lib/weekDeal";
 
 function when(iso: string) {
   return new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(iso));
@@ -85,7 +86,7 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
               <li key={order.id} className="overflow-hidden rounded-3xl border border-[#e4d8c4] bg-card">
                 <button type="button" onClick={() => setOpenId(open ? null : order.id)} className="flex w-full flex-wrap items-center gap-3 px-4 py-4 text-left sm:px-5">
                   <div className="min-w-0 flex-1">
-                    <p className="font-bold">{order.id}</p>
+                    <p className="font-bold">{order.id}{order.items.some((item) => item.weekDeal || isWeekDeal(item.productId)) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}</p>
                     <p className="truncate text-sm text-muted">{order.customer.name} · {when(order.createdAt)} · {order.service === "pickup" ? t("Takeaway", "À emporter") : t("Home delivery", "Livraison")}</p>
                   </div>
                   <span className="text-xs font-bold uppercase tracking-wide text-sage">{t(PAYMENT_STATUS_LABEL[order.paymentStatus].en, PAYMENT_STATUS_LABEL[order.paymentStatus].fr)}</span>
@@ -120,8 +121,12 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
                       <ul className="space-y-2 text-sm">
                         {order.items.map((item) => (
                           <li key={item.id} className="money-row">
-                            <span>{item.quantity} × {dishName(item.name, lang)}{item.optionsLabel ? ` (${dishName(item.optionsLabel, lang)})` : ""}</span>
-                            <span>{formatPrice(item.price * item.quantity)}</span>
+                            <span>
+                              {item.quantity} × {dishName(item.name, lang)}
+                              {item.weekDeal || isWeekDeal(item.productId) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}
+                              {item.optionsLabel ? ` (${weekDealNote(item.optionsLabel, lang) || dishName(item.optionsLabel, lang)})` : ""}
+                            </span>
+                            <span>{formatPrice(billLineAmount(item))}</span>
                           </li>
                         ))}
                       </ul>

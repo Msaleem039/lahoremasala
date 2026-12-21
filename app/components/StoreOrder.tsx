@@ -30,7 +30,7 @@ export function OrderModeBar() {
   }, [choose, deliveryReady, info, pickupReady, service]);
 
   return (
-    <div className="sticky top-16 z-30 border-b border-[#e5dcc8] bg-cream/95 px-4 py-3 backdrop-blur sm:top-[4.5rem] lg:pr-[22rem]">
+    <div className="border-b border-[#e5dcc8] bg-cream px-4 py-3 lg:pr-[22rem]">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="inline-flex w-full rounded-full border border-[#e5dcc8] bg-card p-1 sm:w-auto" role="group" aria-label={t("Order type", "Type de commande")}>
           <button

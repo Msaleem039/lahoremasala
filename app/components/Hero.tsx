@@ -8,8 +8,10 @@ import { DishImage } from "./DishImage";
 import { dishDescription, dishName, dishPath, type Dish } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
 import { apiFetch } from "../lib/clientApi";
+import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
+import { WEEK_DEAL_ID } from "../lib/weekDeal";
 
 const HERO_IDS = ["sp-1", "by-1", "pk-2", "en-1", "vg-3"];
 
@@ -18,6 +20,7 @@ type WeekDeal = {
   description: string;
   price: number;
   previousPrice: number | null;
+  offerType?: "price" | "bogo";
   image: string;
   active: boolean;
 };
@@ -35,6 +38,7 @@ function Stars({ value }: { value: number }) {
 export const Hero: React.FC = () => {
   const { t, lang } = useLanguage();
   const { dishes, info } = useCatalog();
+  const { addToCart } = useCart();
   const router = useRouter();
   const heroDishes = HERO_IDS.map((id) => dishes.find((dish) => dish.id === id)).filter((dish): dish is Dish => Boolean(dish));
   const slides = heroDishes.length > 0 ? heroDishes : dishes.slice(0, 5);
@@ -46,7 +50,13 @@ export const Hero: React.FC = () => {
   const featuredImage = deal?.image || dish?.image || "";
   const featuredName = deal?.name || (dish ? dishName(dish.name, lang) : "");
   const featuredDescription = deal?.description || (dish ? dishDescription(dish.description, lang) : "");
+  const dealIsBogo = deal?.offerType === "bogo";
   const featuredPrice = deal?.price ?? dish?.price;
+  const featuredOriginal = deal
+    ? dealIsBogo
+      ? deal.price * 2
+      : deal.previousPrice
+    : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -76,7 +86,21 @@ export const Hero: React.FC = () => {
   }, [active, count]);
 
   const begin = () => {
-    router.push("/menu");
+    if (!deal) {
+      router.push("/menu");
+      return;
+    }
+    addToCart({
+      id: WEEK_DEAL_ID,
+      productId: WEEK_DEAL_ID,
+      name: deal.name,
+      price: deal.price,
+      image: deal.image,
+      category: "week-deal",
+      description: deal.description,
+      optionsLabel: dealIsBogo ? "Week deal · Buy 1 get 1 free · prepare 2" : "Week deal",
+    });
+    router.push("/cart");
   };
 
   const hours = info?.hoursShort
@@ -116,8 +140,12 @@ export const Hero: React.FC = () => {
               <p className="mt-1 font-serif text-2xl text-ink">{deal.name}</p>
               <p className="mt-2 flex items-end gap-2">
                 <span className="text-2xl font-extrabold text-ink">{formatPrice(deal.price)}</span>
-                {deal.previousPrice ? <span className="pb-0.5 text-sm font-semibold text-muted line-through">{formatPrice(deal.previousPrice)}</span> : null}
+                {featuredOriginal ? <span className="pb-0.5 text-sm font-semibold text-muted line-through">{formatPrice(featuredOriginal)}</span> : null}
               </p>
+              {dealIsBogo ? <p className="mt-1 text-sm font-bold text-terra">{t("Buy 1 get 1 free", "1 acheté, 1 offert")}</p> : null}
+              {featuredOriginal && featuredOriginal > deal.price ? (
+                <p className="mt-1 text-sm font-semibold text-sage">{t(`You save ${formatPrice(featuredOriginal - deal.price)}`, `Vous économisez ${formatPrice(featuredOriginal - deal.price)}`)}</p>
+              ) : null}
             </div>
           )}
 
@@ -192,9 +220,25 @@ export const Hero: React.FC = () => {
             </span>
           )}
 
-          {(deal || dish) && (
+          {deal ? (
+            <button
+              type="button"
+              onClick={begin}
+              className="absolute bottom-[7%] left-0 z-20 flex w-[14.5rem] gap-3 rounded-2xl bg-white p-3 text-left shadow-[0_14px_34px_rgba(26,26,26,0.12)] sm:w-[16rem]"
+            >
+              <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
+                <DishImage src={featuredImage} alt="" sizes="56px" />
+              </span>
+              <span className="min-w-0">
+                <span className="block truncate text-sm font-bold text-ink">{featuredName}</span>
+                <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">{t("Limited offer", "Offre limitée")}</span>
+                <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted">{featuredDescription}</span>
+                {featuredPrice !== undefined && <span className="mt-1 block text-sm font-extrabold text-ink">{formatPrice(featuredPrice)}</span>}
+              </span>
+            </button>
+          ) : dish ? (
             <Link
-              href={deal ? "/menu" : dishPath(dish as Dish)}
+              href={dishPath(dish)}
               className="absolute bottom-[7%] left-0 z-20 flex w-[14.5rem] gap-3 rounded-2xl bg-white p-3 shadow-[0_14px_34px_rgba(26,26,26,0.12)] sm:w-[16rem]"
             >
               <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl">
@@ -202,12 +246,12 @@ export const Hero: React.FC = () => {
               </span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-bold text-ink">{featuredName}</span>
-                {!deal && dish ? <Stars value={Math.round(dish.reviewAverage ?? dish.rating ?? 5)} /> : <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-terra">{t("Limited offer", "Offre limitée")}</span>}
+                <Stars value={Math.round(dish.reviewAverage ?? dish.rating ?? 5)} />
                 <span className="mt-0.5 line-clamp-2 block text-[11px] leading-snug text-muted">{featuredDescription}</span>
                 {featuredPrice !== undefined && <span className="mt-1 block text-sm font-extrabold text-ink">{formatPrice(featuredPrice)}</span>}
               </span>
             </Link>
-          )}
+          ) : null}
         </div>
       </div>
     </section>

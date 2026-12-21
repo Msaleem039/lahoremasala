@@ -12,6 +12,7 @@ import { formatPrice } from "../lib/pricing";
 import { METHOD_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "../lib/orders";
 import { apiFetch } from "../lib/clientApi";
 import type { PublicOrder } from "../lib/types";
+import { WEEK_DEAL_ID, isWeekDeal, weekDealNote } from "../lib/weekDeal";
 
 export default function OrdersPage() {
   const { t, lang } = useLanguage();
@@ -29,10 +30,36 @@ export default function OrdersPage() {
       .catch(() => setOrders([]));
   }, [user]);
 
-  const reorder = (order: PublicOrder) => {
+  const reorder = async (order: PublicOrder) => {
     let added = 0;
     let skipped = false;
     for (const item of order.items) {
+      if (item.weekDeal || isWeekDeal(item.productId)) {
+        try {
+          const response = await apiFetch("/api/food/week-deal");
+          const data = await response.json();
+          if (!data.deal?.active) {
+            skipped = true;
+            continue;
+          }
+          addToCart(
+            {
+              id: WEEK_DEAL_ID,
+              productId: WEEK_DEAL_ID,
+              name: data.deal.name,
+              price: data.deal.price,
+              image: data.deal.image,
+              category: "week-deal",
+              optionsLabel: data.deal.offerType === "bogo" ? "Week deal · Buy 1 get 1 free · prepare 2" : "Week deal",
+            },
+            item.quantity,
+          );
+          added += 1;
+        } catch {
+          skipped = true;
+        }
+        continue;
+      }
       const dish = dishes.find((entry) => entry.id === item.productId);
       if (!dish || dish.orderable === false) {
         skipped = true;
@@ -95,13 +122,17 @@ export default function OrdersPage() {
               )}
               <ul className="mt-3 space-y-1 text-sm">
                 {order.items.map((item) => (
-                  <li key={item.id}>{item.quantity} × {dishName(item.name, lang)}{item.optionsLabel ? ` (${dishName(item.optionsLabel, lang)})` : ""}</li>
+                  <li key={item.id}>
+                    {item.quantity} × {dishName(item.name, lang)}
+                    {item.weekDeal || isWeekDeal(item.productId) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}
+                    {item.optionsLabel ? ` (${weekDealNote(item.optionsLabel, lang) || dishName(item.optionsLabel, lang)})` : ""}
+                  </li>
                 ))}
               </ul>
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link href={`/track-order?id=${order.id}`} className="text-sm font-bold text-terra">{t("Details", "Détails")}</Link>
                 {order.status !== "cancelled" && (
-                  <button type="button" onClick={() => reorder(order)} className="text-sm font-bold text-sage">{t("Reorder", "Commander à nouveau")}</button>
+                  <button type="button" onClick={() => void reorder(order)} className="text-sm font-bold text-sage">{t("Reorder", "Commander à nouveau")}</button>
                 )}
               </div>
             </li>

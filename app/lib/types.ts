@@ -28,11 +28,16 @@ export type QuoteLine = {
   name: string;
   quantity: number;
   unitPrice: number;
+  originalUnitPrice?: number;
   lineTotal: number;
+  originalTotal?: number;
+  dealDiscount?: number;
   image: string;
   optionsLabel: string;
   allergens: string;
   category: string;
+  weekDeal?: boolean;
+  offerType?: "price" | "bogo" | null;
 };
 
 export type PublicInfo = {
@@ -82,10 +87,12 @@ export type PublicOrder = {
     productId: string;
     name: string;
     price: number;
+    originalPrice?: number;
     quantity: number;
     image: string;
     optionsLabel: string;
     allergens: string;
+    weekDeal?: boolean;
   }[];
   subtotal: number;
   discount: number;

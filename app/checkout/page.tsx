@@ -16,6 +16,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { apiFetch } from "../lib/clientApi";
 import { errorText } from "../lib/errors";
 import { formatPrice } from "../lib/pricing";
+import { quoteLineAmount, weekDealNote } from "../lib/weekDeal";
 import type { PaymentMethod } from "../lib/orders";
 import type { PublicInfo, PublicOrder } from "../lib/types";
 import { useQuote } from "../lib/useQuote";
@@ -278,9 +279,10 @@ export default function CheckoutPage() {
                   <li key={item.lineId}>
                     <div className="money-row">
                       <span className="break-words">{item.quantity} × {dishName(item.name, lang)}</span>
-                      <span className="font-semibold">{formatPrice(item.lineTotal)}</span>
+                      <span className="font-semibold">{formatPrice(quoteLineAmount(item))}</span>
                     </div>
-                    {item.optionsLabel && <p className="text-xs text-muted">{item.optionsLabel}</p>}
+                    {item.optionsLabel && <p className="text-xs text-muted">{weekDealNote(item.optionsLabel, lang) || item.optionsLabel}</p>}
+                    {item.weekDeal && <p className="text-xs font-bold text-terra">{t("Week deal", "Offre de la semaine")}</p>}
                     <p className="text-xs text-muted">{item.allergens ? `${t("Allergens", "Allergènes")}: ${item.allergens}` : t("Allergens not provided by the restaurant.", "Allergènes non communiqués par le restaurant.")}</p>
                   </li>
                 ))}

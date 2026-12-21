@@ -7,6 +7,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { errorText } from "../lib/errors";
 import { dishName } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
+import { billLineAmount, isWeekDeal, weekDealNote } from "../lib/weekDeal";
 import { PAYMENT_STATUS_LABEL, STATUS_LABEL } from "../lib/orders";
 import { apiFetch } from "../lib/clientApi";
 import type { PublicOrder } from "../lib/types";
@@ -121,11 +122,21 @@ export default function TrackOrderPage() {
             <ul className="space-y-2 text-sm">
               {order.items.map((item) => (
                 <li key={item.id} className="money-row">
-                  <span>{item.quantity} × {dishName(item.name, lang)}{item.optionsLabel ? ` (${dishName(item.optionsLabel, lang)})` : ""}</span>
-                  <span>{formatPrice(item.price * item.quantity)}</span>
+                  <span>
+                    {item.quantity} × {dishName(item.name, lang)}
+                    {item.weekDeal || isWeekDeal(item.productId) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}
+                    {item.optionsLabel ? ` (${weekDealNote(item.optionsLabel, lang) || dishName(item.optionsLabel, lang)})` : ""}
+                  </span>
+                  <span>{formatPrice(billLineAmount(item))}</span>
                 </li>
               ))}
             </ul>
+            <div className="mt-4 space-y-1 border-t border-[#e5dcc8] pt-3 text-sm">
+              <p className="money-row"><span>{t("Subtotal", "Sous-total")}</span><span>{formatPrice(order.subtotal)}</span></p>
+              {order.discount > 0 && <p className="money-row"><span>{t("Discount", "Réduction")}</span><span>-{formatPrice(order.discount)}</span></p>}
+              <p className="money-row"><span>{order.service === "pickup" ? t("Takeaway", "À emporter") : t("Delivery", "Livraison")}</span><span>{formatPrice(order.deliveryFee)}</span></p>
+              <p className="money-row font-bold"><span>Total</span><span>{formatPrice(order.total)}</span></p>
+            </div>
           </section>
         )}
       </main>

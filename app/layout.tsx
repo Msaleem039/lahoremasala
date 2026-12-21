@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Great_Vibes, Nunito } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { LanguageProvider } from "./context/LanguageContext";
 import { AuthProvider } from "./context/AuthContext";
@@ -7,22 +7,31 @@ import { CatalogProvider } from "./context/CatalogContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
 
-const nunito = Nunito({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+const nunito = localFont({
+  src: [
+    { path: "./fonts/nunito-400.woff2", weight: "400", style: "normal" },
+    { path: "./fonts/nunito-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/nunito-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/nunito-800.woff2", weight: "800", style: "normal" },
+  ],
   variable: "--font-nunito-gf",
+  display: "swap",
 });
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+const cormorant = localFont({
+  src: [
+    { path: "./fonts/cormorant-500.woff2", weight: "500", style: "normal" },
+    { path: "./fonts/cormorant-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/cormorant-700.woff2", weight: "700", style: "normal" },
+  ],
   variable: "--font-cormorant-gf",
+  display: "swap",
 });
 
-const script = Great_Vibes({
-  subsets: ["latin"],
-  weight: "400",
+const script = localFont({
+  src: [{ path: "./fonts/great-vibes-400.woff2", weight: "400", style: "normal" }],
   variable: "--font-great-vibes-gf",
+  display: "swap",
 });
 
 export const metadata: Metadata = {

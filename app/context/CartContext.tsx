@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useCatalog } from "./CatalogContext";
 
 export interface CartItemType {
   id: string;
@@ -33,7 +34,18 @@ function lineIdFor(item: CartItemType) {
   return [productId, ...variantIds, ...extraIds].join("|");
 }
 
+function dishKey(name: string) {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/\b(poulet|chicken|vegetarien|vegetarian)\b/g, "")
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { dishes, ready: catalogReady } = useCatalog();
   const [cart, setCart] = useState<CartItemType[]>([]);
   const [ready, setReady] = useState(false);
 
@@ -58,6 +70,32 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!ready) return;
     localStorage.setItem("bitebloom_cart", JSON.stringify(cart));
   }, [cart, ready]);
+
+  useEffect(() => {
+    if (!ready || !catalogReady || dishes.length === 0) return;
+    const known = new Set(dishes.map((dish) => dish.id));
+    setCart((current) => {
+      let changed = false;
+      const next = current.map((item) => {
+        const productId = item.productId || item.id;
+        if (known.has(productId) || productId === "week-deal") return item;
+        const wanted = dishKey(item.name);
+        const match = dishes.find((dish) => dishKey(dish.name) === wanted);
+        if (!match) return item;
+        changed = true;
+        const aligned = {
+          ...item,
+          productId: match.id,
+          name: match.name,
+          price: match.price,
+          image: match.image,
+          category: match.category,
+        };
+        return { ...aligned, id: lineIdFor(aligned) };
+      });
+      return changed ? next : current;
+    });
+  }, [catalogReady, dishes, ready]);
 
   const addToCart = (item: CartItemType, amount = 1) => {
     const productId = item.productId || item.id;

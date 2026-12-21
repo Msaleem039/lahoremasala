@@ -13,6 +13,7 @@ import { dishName } from "../data/menuData";
 import { useOrderService } from "../lib/orderService";
 import { formatPrice } from "../lib/pricing";
 import { useQuote } from "../lib/useQuote";
+import { quoteLineAmount, weekDealNote } from "../lib/weekDeal";
 
 export default function CartPage() {
   const { cart, removeFromCart, updateQuantity } = useCart();
@@ -54,7 +55,7 @@ export default function CartPage() {
                             <Trash2 className="h-5 w-5" />
                           </button>
                         </div>
-                        {(priced?.optionsLabel || item.optionsLabel) && <p className="mt-1 break-words text-sm text-muted">{priced?.optionsLabel || item.optionsLabel}</p>}
+                        {(priced?.optionsLabel || item.optionsLabel) && <p className="mt-1 break-words text-sm text-muted">{weekDealNote(priced?.optionsLabel || item.optionsLabel, lang) || priced?.optionsLabel || item.optionsLabel}</p>}
                         {priced?.allergens && <p className="mt-1 break-words text-xs text-muted">{t("Allergens", "Allergènes")}: {priced.allergens}</p>}
                         <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                           <div className="inline-flex items-center gap-1 rounded-full bg-cream-deep px-1 py-1">
@@ -66,9 +67,11 @@ export default function CartPage() {
                               <Plus className="h-4 w-4" />
                             </button>
                           </div>
-                          <p className="font-bold text-terra">{priced ? formatPrice(priced.lineTotal) : t("Checking price", "Vérification du prix")}</p>
+                          <p className="font-bold text-terra">{formatPrice(priced ? quoteLineAmount(priced) : item.price * quantity)}</p>
                         </div>
-                        {!priced && !loading && <p className="mt-2 text-xs font-semibold text-terra-deep">{t("This dish needs another look before checkout.", "Ce plat doit être revu avant le paiement.")}</p>}
+                        {!priced && !loading && quote?.issues.some((issue) => issue.productId === (item.productId || item.id)) && (
+                          <p className="mt-2 text-xs font-semibold text-terra-deep">{t("This dish needs another look before checkout.", "Ce plat doit être revu avant le paiement.")}</p>
+                        )}
                       </div>
                     </div>
                   </div>
@@ -81,6 +84,7 @@ export default function CartPage() {
               <h2 className="mb-4 font-serif text-3xl">{t("Summary", "Récapitulatif")}</h2>
               <div className="space-y-2 text-sm text-muted">
                 <div className="money-row"><span>{t("Subtotal incl. tax", "Sous-total TTC")}</span><span>{quote ? formatPrice(quote.subtotal) : "…"}</span></div>
+                {quote && quote.discount > 0 && <div className="money-row"><span>{t("Discount", "Réduction")}</span><span>-{formatPrice(quote.discount)}</span></div>}
                 <div className="money-row"><span>{service === "pickup" ? t("Takeaway", "À emporter") : t("Delivery", "Livraison")}</span><span>{service === "pickup" ? t("No delivery fee", "Sans frais de livraison") : quote ? (quote.deliveryFee === 0 ? t("Free", "Offerte") : formatPrice(quote.deliveryFee)) : "…"}</span></div>
                 {quote && quote.vatRate > 0 && (
                   <div className="money-row"><span>{t(`incl. VAT ${quote.vatRate}%`, `dont TVA ${quote.vatRate} %`)}</span><span>{formatPrice(quote.vatIncluded)}</span></div>

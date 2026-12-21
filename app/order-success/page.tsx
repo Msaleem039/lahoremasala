@@ -8,6 +8,7 @@ import { SiteShell } from "../components/SiteShell";
 import { useLanguage } from "../context/LanguageContext";
 import { dishName } from "../data/menuData";
 import { formatPrice } from "../lib/pricing";
+import { billLineAmount, isWeekDeal, weekDealNote } from "../lib/weekDeal";
 import { METHOD_LABEL, PAYMENT_STATUS_LABEL, STATUS_LABEL } from "../lib/orders";
 import { apiFetch } from "../lib/clientApi";
 import type { PublicOrder } from "../lib/types";
@@ -65,13 +66,22 @@ export default function OrderSuccessPage() {
                 {order.items.map((item) => (
                   <li key={item.id}>
                     <div className="money-row">
-                      <span>{item.quantity} × {dishName(item.name, lang)}</span>
-                      <span>{formatPrice(item.price * item.quantity)}</span>
+                      <span>
+                        {item.quantity} × {dishName(item.name, lang)}
+                        {item.weekDeal || isWeekDeal(item.productId) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}
+                      </span>
+                      <span>{formatPrice(billLineAmount(item))}</span>
                     </div>
-                    {item.optionsLabel && <p className="text-xs text-muted">{item.optionsLabel}</p>}
+                    {item.optionsLabel && <p className="text-xs text-muted">{weekDealNote(item.optionsLabel, lang) || item.optionsLabel}</p>}
                   </li>
                 ))}
               </ul>
+              {order.discount > 0 && (
+                <div className="money-row px-1 text-muted">
+                  <span>{t("Discount", "Réduction")}</span>
+                  <span>-{formatPrice(order.discount)}</span>
+                </div>
+              )}
               <div className="money-row px-1 font-bold">
                 <span>{t("Amount due", "Montant dû")}</span>
                 <span>{formatPrice(order.total)}</span>

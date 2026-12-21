@@ -23,11 +23,8 @@ async function loadCatalog() {
   return response.json() as Promise<{ products: Dish[]; extras: DishExtra[]; info: PublicInfo }>;
 }
 
-function withBackendDeals(local: Dish[], remote: Dish[] | undefined) {
-  const deals = (remote ?? []).filter((dish) => dish.isCombo && (dish.variants?.length ?? 0) > 0);
-  if (deals.length === 0) return local;
-  const ids = new Set(deals.map((dish) => dish.id));
-  return [...deals, ...local.filter((dish) => !ids.has(dish.id))];
+function catalogFrom(remote: Dish[] | undefined) {
+  return remote && remote.length > 0 ? remote : DISHES;
 }
 
 export function CatalogProvider({ children }: { children: React.ReactNode }) {
@@ -38,7 +35,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
 
   const refresh = async () => {
     const data = await loadCatalog();
-    setDishes(withBackendDeals(DISHES, data.products));
+    setDishes(catalogFrom(data.products));
     setExtras(data.extras ?? []);
     setInfo(data.info ?? null);
   };
@@ -48,7 +45,7 @@ export function CatalogProvider({ children }: { children: React.ReactNode }) {
     loadCatalog()
       .then((data) => {
         if (cancelled) return;
-        setDishes(withBackendDeals(DISHES, data.products));
+        setDishes(catalogFrom(data.products));
         setExtras(data.extras ?? []);
         setInfo(data.info ?? null);
       })
