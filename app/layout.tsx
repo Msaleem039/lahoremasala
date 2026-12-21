@@ -44,7 +44,7 @@ export const metadata: Metadata = {
       { url: "/favicon-logo.png", type: "image/png", sizes: "512x512" },
     ],
     shortcut: ["/favicon.ico"],
-    apple: [{ url: "/favicon-logo.png", type: "image/png" }],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
   },
   openGraph: {
     title: "Taste of Lahore Masala",
