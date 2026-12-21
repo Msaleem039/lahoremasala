@@ -359,7 +359,7 @@ export function quoteCart(
     couponStatus: couponResult.code,
     service,
     orderingCode,
-    nextOpenAt: "nextOpenAt" in decision ? decision.nextOpenAt ?? null : null,
+    nextOpenAt: isOpenAt(now, settings, closures, service) ? null : nextOpening(now, settings, closures, service),
     canSubmit: built.issues.length === 0 && built.lines.length > 0 && decision.ok && !belowMinimum && !couponBlocks,
     prepMinutes: settings.prepMinutes,
     minOrder: centsToEuros(settings.minOrderCents),
