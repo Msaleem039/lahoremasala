@@ -1,4 +1,17 @@
-export type MenuCategory = "formules" | "poulet" | "biryanis" | "vegetariens" | "entrees";
+export type MenuCategory =
+  | "formules"
+  | "entrees"
+  | "naans"
+  | "poulet"
+  | "boeuf"
+  | "agneau"
+  | "poisson"
+  | "vegetariens"
+  | "biryanis"
+  | "streetfood"
+  | "accompagnements"
+  | "desserts"
+  | "boissons";
 
 export interface DishVariant {
   id: string;
@@ -41,10 +54,18 @@ export interface Dish {
 export const CATEGORIES: { slug: MenuCategory | "all"; label: string }[] = [
   { slug: "all", label: "All" },
   { slug: "formules", label: "Formules spéciales" },
-  { slug: "poulet", label: "Plats poulet" },
-  { slug: "biryanis", label: "Biryani" },
-  { slug: "vegetariens", label: "Plats végétariens" },
   { slug: "entrees", label: "Entrées" },
+  { slug: "naans", label: "Naans" },
+  { slug: "poulet", label: "Plats poulet" },
+  { slug: "boeuf", label: "Plats bœuf" },
+  { slug: "agneau", label: "Plats agneau" },
+  { slug: "poisson", label: "Plats poisson" },
+  { slug: "vegetariens", label: "Plats végétariens" },
+  { slug: "biryanis", label: "Biryani" },
+  { slug: "streetfood", label: "Street food" },
+  { slug: "accompagnements", label: "Accompagnements" },
+  { slug: "desserts", label: "Desserts" },
+  { slug: "boissons", label: "Boissons" },
 ];
 
 const img = (id: string) => `https://images.unsplash.com/${id}?auto=format&fit=crop&w=900&q=80`;
@@ -298,6 +319,54 @@ export const DISHES: Dish[] = [
     image: "/menu/pakora.jpg",
     description: "Beignets aux légumes. 3 pièces.",
   },
+  {
+    id: "na-3",
+    name: "Cheese Naan",
+    category: "naans",
+    price: 3.5,
+    image: img("photo-1601050690597-df0568f70950"),
+    description: "Soft tandoor naan stuffed with melted cheese.",
+  },
+  {
+    id: "bo-4",
+    name: "Boisson 33 cl",
+    category: "boissons",
+    price: 2.5,
+    image: img("photo-1554866585-cd94860890b7"),
+    description: "Chilled soft drink, 33 cl.",
+  },
+  {
+    id: "p-65679471",
+    name: "Coca-Cola Zéro",
+    category: "boissons",
+    price: 2.5,
+    image: img("photo-1554866585-cd94860890b7"),
+    description: "Coca-Cola Zéro, 33 cl.",
+  },
+  {
+    id: "p-65811323",
+    name: "Perrier",
+    category: "boissons",
+    price: 2.5,
+    image: img("photo-1523362628745-0c100150b504"),
+    description: "Perrier, chilled sparkling water.",
+  },
+  {
+    id: "p-65898047",
+    name: "7UP",
+    category: "boissons",
+    price: 2.5,
+    image: img("photo-1629203851122-3726ecdf080e"),
+    description: "7UP, 33 cl.",
+  },
+  {
+    id: "p-65992819",
+    name: "Oasis Tropical",
+    category: "boissons",
+    price: 2.5,
+    image: img("photo-1622597467836-f3285f2131b8"),
+    description: "Oasis Tropical, 33 cl.",
+  },
 ];
 
 export const MENU_ITEMS = DISHES;
@@ -306,10 +375,18 @@ export const ALL_MENU_DISHES = DISHES;
 const CATEGORY_TEXT: Record<string, { en: string; fr: string }> = {
   all: { en: "All", fr: "Tout" },
   formules: { en: "Special menus", fr: "Formules spéciales" },
-  poulet: { en: "Chicken dishes", fr: "Plats poulet" },
-  biryanis: { en: "Biryani", fr: "Biryani" },
-  vegetariens: { en: "Vegetarian dishes", fr: "Plats végétariens" },
   entrees: { en: "Starters", fr: "Entrées" },
+  naans: { en: "Naan breads", fr: "Naans" },
+  poulet: { en: "Chicken dishes", fr: "Plats poulet" },
+  boeuf: { en: "Beef dishes", fr: "Plats bœuf" },
+  agneau: { en: "Lamb dishes", fr: "Plats agneau" },
+  poisson: { en: "Fish dishes", fr: "Plats poisson" },
+  vegetariens: { en: "Vegetarian dishes", fr: "Plats végétariens" },
+  biryanis: { en: "Biryani dishes", fr: "Biryani" },
+  streetfood: { en: "Street food", fr: "Street food" },
+  accompagnements: { en: "Side dishes", fr: "Accompagnements" },
+  desserts: { en: "Desserts", fr: "Desserts" },
+  boissons: { en: "Drinks", fr: "Boissons" },
 };
 
 export function categoryLabel(slug: string, lang: "en" | "fr" = "fr") {
@@ -347,6 +424,12 @@ const DESCRIPTION_PAIRS: [string, string][] = [
   ["Spinach and paneer.", "Épinards et paneer."],
   ["Potato-filled fritters. 2 pieces.", "Beignets farcis aux pommes de terre. 2 pièces."],
   ["Vegetable fritters. 3 pieces.", "Beignets aux légumes. 3 pièces."],
+  ["Soft tandoor naan stuffed with melted cheese.", "Naan tandoor garni de fromage fondu."],
+  ["Chilled soft drink, 33 cl.", "Boisson fraîche 33 cl."],
+  ["Coca-Cola Zéro, 33 cl.", "Coca-Cola Zéro, 33 cl."],
+  ["Perrier, chilled sparkling water.", "Perrier, eau gazeuse fraîche."],
+  ["7UP, 33 cl.", "7UP, 33 cl."],
+  ["Oasis Tropical, 33 cl.", "Oasis Tropical, 33 cl."],
 ];
 
 export function dishDescription(description: string, lang: "en" | "fr") {
@@ -377,6 +460,12 @@ const NAME_PAIRS: [string, string][] = [
   ["Palak Paneer", "Palak Paneer"],
   ["Vegetarian Samosas", "Samosas végétariens"],
   ["Vegetarian Pakoras", "Pakoras végétariens"],
+  ["Cheese Naan", "Cheese Naan"],
+  ["Soft drink 33 cl", "Boisson 33 cl"],
+  ["Coca-Cola Zero", "Coca-Cola Zéro"],
+  ["Perrier", "Perrier"],
+  ["7UP", "7UP"],
+  ["Oasis Tropical", "Oasis Tropical"],
 ];
 
 export function dishName(name: string, lang: "en" | "fr") {

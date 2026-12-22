@@ -46,10 +46,12 @@ export const Footer = () => {
           <h4 className="font-serif text-xl mb-3 text-ink">{t("The menu", "La carte")}</h4>
           <ul className="space-y-2 text-sm text-muted">
             <li><Link href="/menu/formules" className="hover:text-terra">Formules spéciales</Link></li>
+            <li><Link href="/menu/entrees" className="hover:text-terra">Entrées</Link></li>
+            <li><Link href="/menu/naans" className="hover:text-terra">Naans</Link></li>
             <li><Link href="/menu/poulet" className="hover:text-terra">Plats poulet</Link></li>
             <li><Link href="/menu/biryanis" className="hover:text-terra">Biryani</Link></li>
             <li><Link href="/menu/vegetariens" className="hover:text-terra">Plats végétariens</Link></li>
-            <li><Link href="/menu/entrees" className="hover:text-terra">Entrées</Link></li>
+            <li><Link href="/menu/boissons" className="hover:text-terra">Boissons</Link></li>
           </ul>
         </div>
 

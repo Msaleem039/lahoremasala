@@ -18,6 +18,10 @@ function MenuContent() {
   const { dishes: products } = useCatalog();
   const [selectedCat, setSelectedCat] = useState<string>("all");
 
+  const visibleCategories = useMemo(
+    () => CATEGORIES.filter((category) => category.slug === "all" || products.some((dish) => dish.category === category.slug)),
+    [products],
+  );
   const filtered = useMemo(
     () => products.filter((dish) => selectedCat === "all" || dish.category === selectedCat),
     [products, selectedCat],
@@ -29,7 +33,7 @@ function MenuContent() {
     <SiteShell>
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
         <div className="flex flex-wrap justify-center gap-2 mb-10">
-          {CATEGORIES.map((category) => (
+          {visibleCategories.map((category) => (
             <button
               key={category.slug}
               type="button"
@@ -50,7 +54,7 @@ function MenuContent() {
           </div>
         ) : grouped ? (
           <div className="space-y-12">
-            {CATEGORIES.filter((category) => category.slug !== "all").map((category) => {
+            {visibleCategories.filter((category) => category.slug !== "all").map((category) => {
               const dishes = products.filter((dish) => dish.category === category.slug);
               if (dishes.length === 0) return null;
               return (
