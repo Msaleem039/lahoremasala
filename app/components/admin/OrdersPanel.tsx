@@ -1,7 +1,9 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { dishName } from "../../data/menuData";
+import { errorText } from "../../lib/errors";
 import { formatPrice } from "../../lib/pricing";
 import { METHOD_LABEL, ORDER_STATUSES, PAYMENT_STATUS_LABEL, STATUS_LABEL, type OrderStatus, type PaymentMethod } from "../../lib/orders";
 import { useLanguage } from "../../context/LanguageContext";
@@ -20,6 +22,21 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
   const [query, setQuery] = useState("");
   const [payment, setPayment] = useState<"all" | PaymentMethod>("all");
   const [status, setStatus] = useState<"all" | OrderStatus>("all");
+  const [pendingDelete, setPendingDelete] = useState<PublicOrder | null>(null);
+  const [removing, setRemoving] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!pendingDelete) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && !removing) {
+        setPendingDelete(null);
+        setError("");
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [pendingDelete, removing]);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -43,6 +60,27 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
     const data = await response.json();
     if (!response.ok) return;
     onOrders(orders.map((order) => (order.id === id ? data.order : order)));
+  };
+
+  const removeOrder = async () => {
+    if (!pendingDelete || removing) return;
+    setRemoving(true);
+    setError("");
+    try {
+      const response = await apiFetch(`/api/order/remove/${encodeURIComponent(pendingDelete.id)}`, { method: "DELETE" });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        setError(errorText(typeof data.error === "string" ? data.error : "generic", lang));
+        return;
+      }
+      onOrders(orders.filter((order) => order.id !== pendingDelete.id));
+      if (openId === pendingDelete.id) setOpenId(null);
+      setPendingDelete(null);
+    } catch {
+      setError(errorText("generic", lang));
+    } finally {
+      setRemoving(false);
+    }
   };
 
   return (
@@ -84,14 +122,24 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
             const open = openId === order.id;
             return (
               <li key={order.id} className="overflow-hidden rounded-3xl border border-[#e4d8c4] bg-card">
-                <button type="button" onClick={() => setOpenId(open ? null : order.id)} className="flex w-full flex-wrap items-center gap-3 px-4 py-4 text-left sm:px-5">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-bold">{order.id}{order.items.some((item) => item.weekDeal || isWeekDeal(item.productId)) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}</p>
-                    <p className="truncate text-sm text-muted">{order.customer.name} · {when(order.createdAt)} · {order.service === "pickup" ? t("Takeaway", "À emporter") : t("Home delivery", "Livraison")}</p>
-                  </div>
-                  <span className="text-xs font-bold uppercase tracking-wide text-sage">{t(PAYMENT_STATUS_LABEL[order.paymentStatus].en, PAYMENT_STATUS_LABEL[order.paymentStatus].fr)}</span>
-                  <span className="text-sm font-bold">{formatPrice(order.total)}</span>
-                </button>
+                <div className="flex w-full flex-wrap items-center gap-3 px-4 py-4 sm:px-5">
+                  <button type="button" onClick={() => setOpenId(open ? null : order.id)} className="flex min-w-0 flex-1 flex-wrap items-center gap-3 text-left">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-bold">{order.id}{order.items.some((item) => item.weekDeal || isWeekDeal(item.productId)) ? ` · ${t("Week deal", "Offre de la semaine")}` : ""}</p>
+                      <p className="truncate text-sm text-muted">{order.customer.name} · {when(order.createdAt)} · {order.service === "pickup" ? t("Takeaway", "À emporter") : t("Home delivery", "Livraison")}</p>
+                    </div>
+                    <span className="text-xs font-bold uppercase tracking-wide text-sage">{t(PAYMENT_STATUS_LABEL[order.paymentStatus].en, PAYMENT_STATUS_LABEL[order.paymentStatus].fr)}</span>
+                    <span className="text-sm font-bold">{formatPrice(order.total)}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setError(""); setPendingDelete(order); }}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#e4d8c4] px-3 py-2 text-sm font-bold"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    {t("Remove", "Supprimer")}
+                  </button>
+                </div>
                 {open && (
                   <div className="grid gap-6 border-t border-[#efe6d2] px-4 pb-5 pt-4 sm:px-5 lg:grid-cols-2">
                     <div>
@@ -143,6 +191,19 @@ export function OrdersPanel({ orders, onOrders }: { orders: PublicOrder[]; onOrd
             );
           })}
         </ul>
+      )}
+      {pendingDelete && (
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-forest/55 p-3 sm:items-center" onClick={() => { if (!removing) { setPendingDelete(null); setError(""); } }}>
+          <div onClick={(event) => event.stopPropagation()} className="w-full max-w-sm rounded-3xl border border-[#e4d8c4] bg-card p-5">
+            <h2 className="font-serif text-2xl">{t("Remove order", "Supprimer la commande")}</h2>
+            <p className="mt-2 text-sm text-muted">{t(`Remove ${pendingDelete.id} from the order list?`, `Retirer ${pendingDelete.id} de la liste des commandes ?`)}</p>
+            {error && <p className="mt-3 text-sm font-semibold text-terra-deep">{error}</p>}
+            <div className="mt-5 flex gap-3">
+              <button type="button" disabled={removing} onClick={removeOrder} className="rounded-full bg-ink px-5 py-2.5 text-sm font-bold text-cream disabled:opacity-60">{removing ? t("Removing…", "Suppression…") : t("Remove", "Supprimer")}</button>
+              <button type="button" disabled={removing} onClick={() => { setPendingDelete(null); setError(""); }} className="rounded-full border border-[#e4d8c4] px-5 py-2.5 text-sm font-bold">{t("Cancel", "Annuler")}</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );

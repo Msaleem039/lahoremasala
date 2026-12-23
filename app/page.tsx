@@ -15,9 +15,9 @@ import { useLanguage } from "./context/LanguageContext";
 import { apiFetch } from "./lib/clientApi";
 import type { PublicReview } from "./lib/types";
 
-const POPULAR_IDS = ["fo-1", "sp-1", "pk-2", "by-1", "vg-1", "en-1", "pk-7", "vg-3"];
+const POPULAR_IDS = ["deal-solo", "sp-1", "pk-2", "by-1", "vg-1", "en-1", "pk-7", "vg-3"];
 const COURSE_IDS = [
-  { slug: "formules", id: "fo-1" },
+  { slug: "formules", id: "deal-solo" },
   { slug: "entrees", id: "en-1" },
   { slug: "naans", id: "na-3" },
   { slug: "poulet", id: "sp-1" },

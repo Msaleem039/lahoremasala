@@ -10,21 +10,21 @@ import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
 import { formatPrice } from "../lib/pricing";
 
-const DEAL_IDS = ["deal-solo", "deal-veg", "deal-duo"];
+const DEAL_IDS = ["deal-solo", "deal-duo", "deal-veg"];
 const SEEN_KEY = "lahore-deal-offer";
 
 const NOTES: Record<string, { guests: [string, string]; line: [string, string] }> = {
   "deal-solo": {
     guests: ["For 1", "Pour 1"],
-    line: ["Chicken dish, starter and a drink. Rice included.", "Plat poulet, entrée et boisson. Riz inclus."],
+    line: ["Butter Chicken, basmati rice, 1 samosa and 1 drink 33 cl.", "Butter Chicken, riz basmati, 1 samosa et 1 boisson 33 cl."],
+  },
+  "deal-duo": {
+    guests: ["For 1", "Pour 1"],
+    line: ["Chicken Tikka Masala or Chicken Masala, basmati rice, 4 pakoras and 1 drink 33 cl.", "Chicken Tikka Masala ou Chicken Masala, riz basmati, 4 pakoras et 1 boisson 33 cl."],
   },
   "deal-veg": {
     guests: ["For 1", "Pour 1"],
-    line: ["Vegetarian dish, starter and a drink. Rice included.", "Plat végétarien, entrée et boisson. Riz inclus."],
-  },
-  "deal-duo": {
-    guests: ["For 2", "Pour 2"],
-    line: ["Two chicken dishes, a starter and two drinks. Rice included.", "Deux plats poulet, une entrée et deux boissons. Riz inclus."],
+    line: ["Vegetarian dish of your choice, basmati rice, Aloo Tikki and 1 drink 33 cl.", "Plat végétarien au choix, riz basmati, Aloo Tikki et 1 boisson 33 cl."],
   },
 };
 
@@ -131,7 +131,7 @@ export function HomeDeals() {
           <span className="font-script text-[1.2em] font-normal not-italic text-terra">{t("formule", "formule")}</span>
         </LinedHeading>
         <p className="mb-6 text-center text-sm text-muted sm:text-base">
-          {t("Pick every part of the menu, then add it to your order.", "Choisissez chaque partie de la formule, puis ajoutez-la à la commande.")}
+          {t("A complete menu with rice and a drink. Tap one to order.", "Un menu complet avec riz et boisson. Touchez une formule pour commander.")}
         </p>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {deals.map((dish, index) => (
@@ -164,8 +164,8 @@ export function HomeDeals() {
             </h2>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
               {t(
-                "A complete menu with rice. Tap one to pick the dishes, starter and drink.",
-                "Un menu complet avec le riz. Touchez une formule pour choisir les plats, l'entrée et la boisson.",
+                "A complete menu with rice and a drink. Tap one to order.",
+                "Un menu complet avec riz et boisson. Touchez une formule pour commander.",
               )}
             </p>
             <div className="mt-5 grid gap-3 sm:grid-cols-3">

@@ -9,6 +9,7 @@ import { useWishlist } from "../context/WishlistContext";
 import { useCatalog } from "../context/CatalogContext";
 import { Logo } from "./Logo";
 import { useLanguage } from "../context/LanguageContext";
+import { useOrderPanel } from "../context/OrderPanelContext";
 import { SITE_ADDRESS, SITE_PHONE, SITE_PHONE_TEL } from "../lib/site";
 
 export const ADDRESS = SITE_ADDRESS;
@@ -57,6 +58,7 @@ export const Navbar: React.FC = () => {
   const { lang, setLang, t } = useLanguage();
   const { info } = useCatalog();
   const { cart } = useCart();
+  const { togglePanel } = useOrderPanel();
   const { wishlist } = useWishlist();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
@@ -125,14 +127,14 @@ export const Navbar: React.FC = () => {
               </span>
             )}
           </Link>
-          <Link href="/cart" className="relative rounded-full p-1.5 text-ink hover:bg-[#fff3e8] sm:p-2" aria-label="Cart">
+          <button type="button" onClick={togglePanel} className="relative rounded-full p-1.5 text-ink hover:bg-[#fff3e8] sm:p-2" aria-label={t("Order", "Commande")}>
             <ShoppingBag className="h-5 w-5" />
             {cartCount > 0 && (
               <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-terra px-1 text-[10px] font-bold text-ink">
                 {cartCount}
               </span>
             )}
-          </Link>
+          </button>
           <Link href="/profile" className="hidden rounded-full p-2 text-ink hover:bg-[#fff3e8] sm:inline-flex" aria-label={t("Account", "Compte")}>
             <User className="h-5 w-5" />
           </Link>

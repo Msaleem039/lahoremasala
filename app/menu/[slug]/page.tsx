@@ -26,7 +26,7 @@ export default function CategoryMenuPage({ params }: { params: Promise<{ slug: s
         <LinedHeading as="h1" className="script-title mb-3 text-4xl sm:text-6xl lg:text-7xl">{title}</LinedHeading>
         <p className="text-muted mb-8">
           {slug === "formules"
-            ? t("Menus for one or two people.", "Formules pour une ou deux personnes.")
+            ? t("Menus for one person, with rice and a drink.", "Formules pour une personne, avec riz et boisson.")
             : t(`${dishes.length} dishes in this course.`, `${dishes.length} plats dans cette catégorie.`)}
         </p>
 

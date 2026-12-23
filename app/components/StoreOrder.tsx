@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { Clock, MapPin, Minus, Plus, ShoppingBag, Store, Truck, X } from "lucide-react";
+import { Clock, MapPin, Minus, Plus, Store, Truck, X } from "lucide-react";
 import { useCart } from "../context/CartContext";
 import { useCatalog } from "../context/CatalogContext";
 import { useLanguage } from "../context/LanguageContext";
@@ -11,6 +11,7 @@ import { dishDescription, dishName, type Dish } from "../data/menuData";
 import { useOrderService } from "../lib/orderService";
 import { formatPrice } from "../lib/pricing";
 import { useQuote } from "../lib/useQuote";
+import { useOrderPanel } from "../context/OrderPanelContext";
 
 export function OrderModeBar() {
   const { t } = useLanguage();
@@ -30,7 +31,7 @@ export function OrderModeBar() {
   }, [choose, deliveryReady, info, pickupReady, service]);
 
   return (
-    <div className="border-b border-[#e5dcc8] bg-cream px-4 py-3 lg:pr-[22rem]">
+    <div className="border-b border-[#e5dcc8] bg-cream px-4 py-3">
       <div className="mx-auto flex max-w-7xl flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div className="inline-flex w-full rounded-full border border-[#e5dcc8] bg-card p-1 sm:w-auto" role="group" aria-label={t("Order type", "Type de commande")}>
           <button
@@ -78,15 +79,28 @@ export function OrderModeBar() {
   );
 }
 
-export function BasketDock({ mobile }: { mobile?: boolean }) {
+export function BasketDock() {
   const { t, lang } = useLanguage();
   const { cart, updateQuantity, removeFromCart } = useCart();
   const { service } = useOrderService();
   const { quote } = useQuote(cart, { service, couponCode: "", scheduled: null, phone: "" });
-  const [open, setOpen] = useState(false);
-  const count = cart.reduce((sum, item) => sum + (item.quantity || 1), 0);
+  const { open, closePanel } = useOrderPanel();
   const fallback = cart.reduce((sum, item) => sum + item.price * (item.quantity || 1), 0);
   const total = quote?.total ?? fallback;
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closePanel();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [closePanel, open]);
 
   const lines = cart.map((item) => {
     const priced = quote?.lines.find((line) => line.lineId === item.id);
@@ -103,11 +117,9 @@ export function BasketDock({ mobile }: { mobile?: boolean }) {
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center justify-between gap-3">
         <h2 className="font-serif text-3xl">{t("Your order", "Votre commande")}</h2>
-        {mobile && (
-          <button type="button" onClick={() => setOpen(false)} className="rounded-full p-2" aria-label={t("Close basket", "Fermer le panier")}>
-            <X className="h-5 w-5" />
-          </button>
-        )}
+        <button type="button" onClick={closePanel} className="rounded-full p-2" aria-label={t("Close basket", "Fermer le panier")}>
+          <X className="h-5 w-5" />
+        </button>
       </div>
       <p className="mt-1 text-sm font-bold text-muted">{service === "pickup" ? t("Pickup", "À emporter") : t("Delivery", "Livraison")}</p>
       {cart.length === 0 ? (
@@ -149,6 +161,7 @@ export function BasketDock({ mobile }: { mobile?: boolean }) {
       </div>
       <Link
         href="/checkout"
+        onClick={closePanel}
         aria-disabled={cart.length === 0}
         className={`mt-4 block rounded-full bg-terra py-3 text-center font-bold text-ink ${cart.length === 0 ? "pointer-events-none opacity-50" : "hover:bg-terra-deep"}`}
       >
@@ -157,29 +170,20 @@ export function BasketDock({ mobile }: { mobile?: boolean }) {
     </div>
   );
 
-  if (mobile) {
-    if (cart.length === 0) return null;
-    return (
-      <>
-        <button type="button" onClick={() => setOpen(true)} className="fixed inset-x-3 bottom-3 z-40 flex items-center justify-between gap-3 rounded-full bg-ink px-5 py-3 text-cream shadow-lg lg:hidden">
-          <span className="inline-flex items-center gap-2 font-bold"><ShoppingBag className="h-4 w-4" /> {t("View order", "Voir la commande")}</span>
-          <span className="font-bold">{count} · {formatPrice(total)}</span>
-        </button>
-        {open && (
-          <div className="fixed inset-0 z-[70] flex items-end bg-ink/50 lg:hidden" onClick={() => setOpen(false)}>
-            <div className="flex h-[85vh] w-full flex-col rounded-t-3xl bg-card p-4" onClick={(event) => event.stopPropagation()}>
-              {panel}
-            </div>
-          </div>
-        )}
-      </>
-    );
-  }
+  if (!open) return null;
 
   return (
-    <aside className="fixed bottom-4 right-4 top-32 z-30 hidden w-80 flex-col rounded-3xl border border-[#e5dcc8] bg-card p-4 shadow-lg lg:flex">
-      {panel}
-    </aside>
+    <div className="fixed inset-0 z-[70] bg-ink/45" onClick={closePanel}>
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("Your order", "Votre commande")}
+        className="absolute inset-x-0 bottom-0 flex h-[85vh] flex-col rounded-t-3xl border border-[#e5dcc8] bg-card p-4 shadow-lg sm:inset-x-auto sm:bottom-4 sm:right-4 sm:top-24 sm:h-auto sm:w-80 sm:rounded-3xl"
+        onClick={(event) => event.stopPropagation()}
+      >
+        {panel}
+      </aside>
+    </div>
   );
 }
 

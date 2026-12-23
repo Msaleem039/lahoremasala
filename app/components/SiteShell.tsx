@@ -13,10 +13,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen flex-col bg-white">
       <Navbar />
       {ordering && <OrderModeBar />}
-      <div className={`flex-1 ${ordering ? "lg:pr-[22rem]" : ""}`}>
+      <div className="flex-1">
         {children}
       </div>
-      {ordering && <BasketDock />}
+      <BasketDock />
       <Footer />
     </div>
   );

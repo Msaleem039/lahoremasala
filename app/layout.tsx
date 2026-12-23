@@ -6,6 +6,7 @@ import { AuthProvider } from "./context/AuthContext";
 import { CatalogProvider } from "./context/CatalogContext";
 import { CartProvider } from "./context/CartContext";
 import { WishlistProvider } from "./context/WishlistContext";
+import { OrderPanelProvider } from "./context/OrderPanelContext";
 
 const nunito = localFont({
   src: [
@@ -67,7 +68,9 @@ export default function RootLayout({
             <CatalogProvider>
               <CartProvider>
                 <WishlistProvider>
-                  {children}
+                  <OrderPanelProvider>
+                    {children}
+                  </OrderPanelProvider>
                 </WishlistProvider>
               </CartProvider>
             </CatalogProvider>
